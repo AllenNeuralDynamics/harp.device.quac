@@ -42,19 +42,30 @@ def make_test_payload(size: int) -> bytes:
     return pattern * blocks + pattern[:tail]
 
 
+def stored_file_ids(dev: Device) -> list[int]:
+    bitmap = dev.read(quac.StoredFiles).payload_bytes
+    if len(bitmap) != 32:
+        raise RuntimeError(f"StoredFiles returned {len(bitmap)} bytes, expected 32.")
+    return [i for i in range(256) if bitmap[i // 8] >> (i % 8) & 1]
+
+
+def require_no_digest(dev: Device, file_id: int, message: str) -> None:
+    try:
+        dev.read(quac.FileHash)
+    except DeviceError as exc:
+        if exc.reply.payload_bytes:
+            raise
+    else:
+        raise RuntimeError(f"File ID {file_id} {message}")
+
+
 def check_file(dev: Device, file_id: int, data: bytes, *, upload: bool) -> None:
     selected = dev.write(quac.SelectFile, file_id)
     if int(selected.payload) != file_id:
         raise RuntimeError(f"SelectFile did not echo ID {file_id}.")
 
     if upload:
-        try:
-            dev.read(quac.FileHash)
-        except DeviceError as exc:
-            if exc.reply.payload_bytes:
-                raise
-        else:
-            raise RuntimeError(f"File ID {file_id} already has a digest. Choose an unused ID.")
+        require_no_digest(dev, file_id, "already has a digest. Choose an unused ID.")
 
         receipt = dev.write(UploadFileData, np.frombuffer(data, dtype=np.uint8), timeout=30)
         if (
@@ -74,6 +85,20 @@ def check_file(dev: Device, file_id: int, data: bytes, *, upload: bool) -> None:
             f"got {reply.payload_bytes.hex()}, expected {expected.hex()}."
         )
     print(f"PASS: FileHash for ID {file_id} matches SHA-256 {expected.hex()}.")
+    if file_id not in stored_file_ids(dev):
+        raise RuntimeError(f"StoredFiles does not list ID {file_id}.")
+    print(f"PASS: StoredFiles lists ID {file_id}.")
+
+
+def delete_file(dev: Device, file_id: int) -> None:
+    deleted = dev.write(quac.DeleteFile, file_id)
+    if int(deleted.payload) != file_id:
+        raise RuntimeError(f"DeleteFile did not echo ID {file_id}.")
+    if file_id in stored_file_ids(dev):
+        raise RuntimeError(f"StoredFiles still lists ID {file_id} after deletion.")
+    dev.write(quac.SelectFile, file_id)
+    require_no_digest(dev, file_id, "still has a digest after deletion.")
+    print(f"PASS: Deleted ID {file_id}; it is no longer listed and has no digest.")
 
 
 def main() -> None:
@@ -82,22 +107,31 @@ def main() -> None:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--upload", action="store_true", help="Write test data to an unused file ID")
     mode.add_argument("--verify-only", action="store_true", help="Verify a previously uploaded digest")
+    mode.add_argument("--list", action="store_true", help="List the stored file IDs")
+    mode.add_argument("--delete", action="store_true", help="Delete a file ID on a disposable card")
     parser.add_argument("--file-id", type=int, help="Unused ID (0-255) on a disposable card")
     parser.add_argument("--size", type=int, default=DEFAULT_SIZE, help="Test bytes (default: 513)")
     args = parser.parse_args()
-    if args.upload or args.verify_only:
+    if args.upload or args.verify_only or args.delete:
         if args.file_id is None or not 0 <= args.file_id <= 255:
-            parser.error("--upload and --verify-only require --file-id between 0 and 255")
+            parser.error("--upload, --verify-only, and --delete require --file-id between 0 and 255")
         if not 0 <= args.size <= MAX_UPLOAD_BYTES:
             parser.error(f"--size must be between 0 and {MAX_UPLOAD_BYTES}")
+        if args.delete and args.size != DEFAULT_SIZE:
+            parser.error("--size requires --upload or --verify-only")
     elif args.file_id is not None or args.size != DEFAULT_SIZE:
-        parser.error("--file-id and --size require --upload or --verify-only")
+        parser.error("--file-id and --size require --upload, --verify-only, or --delete")
 
     try:
         with serial.open_device(quac, port=args.port) as dev:
             print(f"Harp Quac (WhoAmI {quac.WHO_AM_I}) on {args.port}.")
             if args.upload or args.verify_only:
                 check_file(dev, args.file_id, make_test_payload(args.size), upload=args.upload)
+            elif args.delete:
+                delete_file(dev, args.file_id)
+            elif args.list:
+                ids = stored_file_ids(dev)
+                print(f"Stored file IDs: {', '.join(map(str, ids)) if ids else '(none)'}")
     except (
         DeviceError,
         HarpParseError,

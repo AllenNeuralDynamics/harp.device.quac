@@ -140,6 +140,9 @@ struct app_regs_t
 
     uint8_t select_file; // Selected SD file ID, not a DAC channel index.
     std::array<uint8_t, 32> file_hash; // Cached binary digest of the selected file.
+    // Bit (id % 8) of byte (id / 8) is set if that file ID is stored.
+    std::array<uint8_t, 32> stored_files;
+    uint8_t delete_file; // Last file ID deleted, for the command's write echo.
     uint8_t delete_all_files; // Backing byte for the command's write echo.
 };
 #pragma pack(pop)
@@ -221,6 +224,8 @@ extern volatile bool sd_maintenance_active;
 void write_select_file(msg_t& msg);
 void read_file_hash(uint8_t address);
 void write_delete_all_files(msg_t& msg);
+void read_stored_files(uint8_t address);
+void write_delete_file(msg_t& msg);
 // Extended WRITE only; the payload streams to FatFs rather than into app_regs.
 void write_upload_file_data(extended_msg_t& msg);
 void reset_sd_upload();

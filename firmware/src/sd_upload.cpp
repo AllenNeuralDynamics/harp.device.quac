@@ -2,8 +2,11 @@
 #include "sd_write_buffer.h"
 #include <etl/crc32.h>
 #include <algorithm>
+#include <cctype>
 #include <cstdio>
+#include <optional>
 #include <span>
+#include <strings.h>
 
 // Read by the core-0 GPIO interrupt handler to suppress starts during SD access.
 volatile bool sd_maintenance_active = false;
@@ -162,6 +165,53 @@ bool remove_file(const char* path)
         return false;
     }
     return check_fatfs(f_unlink(path), "delete", path);
+}
+
+// Accepts only names that FilePaths can produce, such as "7.BIN". FAT names are
+// case-insensitive, so "7.bin" is the same file. Leading zeros name other files.
+std::optional<uint8_t> data_file_id(const FILINFO& info)
+{
+    if (info.fattrib & AM_DIR)
+        return std::nullopt;
+    const char* name = info.fname;
+    unsigned id = 0;
+    size_t digits = 0;
+    for (; digits < 4 && std::isdigit(static_cast<unsigned char>(name[digits])); ++digits)
+        id = id * 10 + unsigned(name[digits] - '0');
+    if (digits == 0 || digits > 3 || (digits > 1 && name[0] == '0') || id > last_file_id ||
+        strcasecmp(name + digits, ".BIN") != 0)
+        return std::nullopt;
+    return uint8_t(id);
+}
+
+bool scan_stored_files()
+{
+    app_regs.stored_files.fill(0);
+    // Listing does not modify files, but FatFs is not safe to share with core 1.
+    const SdAccess access(false);
+    if (!access)
+        return false;
+    DIR directory{};
+    FRESULT result = f_opendir(&directory, upload_directory);
+    if (missing(result))
+        return true;
+    if (!check_fatfs(result, "open directory", upload_directory))
+        return false;
+
+    FILINFO info{};
+    while ((result = f_readdir(&directory, &info)) == FR_OK && info.fname[0] != '\0')
+    {
+        if (const auto id = data_file_id(info))
+            app_regs.stored_files[*id / 8] |= uint8_t(1u << (*id % 8));
+    }
+    const bool closed = check_fatfs(f_closedir(&directory), "close directory", upload_directory);
+    if (!check_fatfs(result, "read directory", upload_directory) || !closed)
+    {
+        // Do not report a partial listing as complete.
+        app_regs.stored_files.fill(0);
+        return false;
+    }
+    return true;
 }
 
 bool refresh_hash(uint8_t id)
@@ -365,6 +415,26 @@ bool delete_managed_files()
     return ok;
 }
 
+bool delete_stored_file(uint8_t id)
+{
+    // Only SD-backed playback must be idle; other players do not use the card.
+    const SdAccess access(false);
+    if (!access || !close_storage_file("after previous error"))
+        return false;
+    PlaybackFiles players;
+    if (!players.close())
+        return false;
+
+    // The selected ID stays selected for upload, but its cached digest is stale.
+    if (id == app_regs.select_file)
+        clear_hash();
+    // Remove the digest first, as uploads do, and try both even if one fails.
+    const FilePaths paths(id);
+    const bool hash_removed = remove_file(paths.hash);
+    const bool data_removed = remove_file(paths.data);
+    return hash_removed && data_removed;
+}
+
 bool valid_command(msg_t& msg)
 {
     return msg.header.payload_type == reg_type_t::U8 && msg.payload_length() == 1;
@@ -427,6 +497,30 @@ void write_delete_all_files(msg_t& msg)
                     delete_managed_files();
     if (ok)
         app_regs.delete_all_files = delete_command;
+    reply_to_command(msg, ok);
+}
+
+void read_stored_files(uint8_t address)
+{
+    if (HarpCore::is_muted())
+        return;
+    // Rescan on every read so the bitmap matches the card, not a cached view.
+    if (scan_stored_files())
+        HarpCore::read_reg_generic(address);
+    else
+        HarpCore::read_reg_error(address);
+}
+
+void write_delete_file(msg_t& msg)
+{
+    bool ok = false;
+    if (valid_command(msg))
+    {
+        const uint8_t id = *static_cast<const uint8_t*>(msg.payload);
+        ok = delete_stored_file(id);
+        if (ok)
+            app_regs.delete_file = id;
+    }
     reply_to_command(msg, ok);
 }
 

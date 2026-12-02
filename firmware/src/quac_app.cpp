@@ -132,11 +132,15 @@ RegSpec app_reg_specs[]
         HarpCore::read_reg_error, write_select_file),
     RegSpec::U8Array(app_regs.file_hash.data(), app_regs.file_hash.size(),
         read_file_hash, HarpCore::write_reg_error),
-    RegSpec::U8(&app_regs.delete_all_files,
-        HarpCore::read_reg_error, write_delete_all_files),
+    RegSpec::U8Array(app_regs.stored_files.data(), app_regs.stored_files.size(),
+        read_stored_files, HarpCore::write_reg_error),
     // Blob selects the core's extended dispatcher; the handler checks the wire type.
     RegSpec::Blob(nullptr, WAVEFORM_MAX_BYTES,
         HarpCore::read_reg_error, write_upload_file_data),
+    RegSpec::U8(&app_regs.delete_file,
+        HarpCore::read_reg_error, write_delete_file),
+    RegSpec::U8(&app_regs.delete_all_files,
+        HarpCore::read_reg_error, write_delete_all_files),
 };
 
 const size_t APP_REG_COUNT = std::size(app_reg_specs);

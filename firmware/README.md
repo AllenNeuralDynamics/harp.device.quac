@@ -56,11 +56,17 @@ At this point you do one of the following:
 2. With the DACs idle, send one extended Harp WRITE to `UploadFileData` (83).
    The payload is the exact file contents (up to 10,000,000 bytes). \
    Select the ID again before every upload attempt, including retries.
-   A successfulupload replaces the selected file.
+   A successful upload replaces the selected file.
 3. After the write reply, read `FileHash` again and compare it with the SHA-256 of the file contents. The device stores the file as `QUAC/<id>.BIN` and its digest as `QUAC/<id>.SHA`. Both persist across resets; select the ID again after a reset. Use `QUAC/<id>.BIN` as the path in the existing file player settings. Playback requires one or more complete little-endian U16 samples; uploading bytes does not start playback.
 
-Write `U8` value `1` to `DeleteAllFiles` (82) with the DACs idle to remove the managed files and digests. It does not format the card or delete unrelated files. 
-Upload and delete reject running or paused transfers and do not accept external starts while using the card.`SelectFile` also rejects active SD-backed playback. Other Harp commands must wait for the in-flight response. 
+## Listing and deleting files
+
+Read `StoredFiles` (82) to get a 32-byte bitmap of the stored file IDs: bit `id % 8` of byte `id / 8` is set if `QUAC/<id>.BIN` exists. The device rescans the card on every read. A set bit does not guarantee a digest; select the ID and read `FileHash` to check it.
+
+Write a file ID (`U8`) to `DeleteFile` (84) to delete `QUAC/<id>.BIN` and `QUAC/<id>.SHA`. Deleting an ID that has no files also succeeds. If the ID is selected, `FileHash` is cleared, but the upload stays armed. A file player whose path points at the deleted file is left unarmed.
+
+Write `U8` value `1` to `DeleteAllFiles` (85) with the DACs idle to remove the managed files and digests. It does not format the card or delete unrelated files.
+Upload and `DeleteAllFiles` reject running or paused transfers on any channel and do not accept external starts while using the card. `SelectFile`, `StoredFiles`, and `DeleteFile` reject only active SD-backed playback. Other Harp commands must wait for the in-flight response.
 Allow longer response timeouts for large uploads and for deleting many files.
 
 The current Toolkit does not generate an extended-WRITE API. If constructing the `UploadFileData` request directly, use this format:

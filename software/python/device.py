@@ -125,6 +125,8 @@ __all__ = [
     "TrapezoidSettings3",
     "SelectFile",
     "FileHash",
+    "StoredFiles",
+    "DeleteFile",
     "DeleteAllFiles",
     "REGISTER_MAP",
 ]
@@ -1108,10 +1110,23 @@ class FileHash(RegisterU8Array):
     length: int = 32
 
 
+class StoredFiles(RegisterU8Array):
+    """Bitmap of the file IDs stored on the SD card. Bit (ID % 8) of byte (ID / 8) is set if the data file for that ID exists. Returns a read error while SD-backed playback is active or if the card cannot be read."""
+
+    address: ClassVar[int] = 82
+    length: int = 32
+
+
+class DeleteFile(RegisterU8):
+    """Write a file ID (0-255) while SD-backed playback is idle to delete that file and its digest. Deleting an ID with no stored file succeeds."""
+
+    address: ClassVar[int] = 84
+
+
 class DeleteAllFiles(RegisterU8):
     """Write 1 while the DACs are idle to delete managed waveform files and digest files. Does not delete unrelated SD card contents."""
 
-    address: ClassVar[int] = 82
+    address: ClassVar[int] = 85
 
 
 REGISTER_MAP: dict[int, type[RegisterBase[Any]]] = {
@@ -1166,5 +1181,7 @@ REGISTER_MAP: dict[int, type[RegisterBase[Any]]] = {
     79: TrapezoidSettings3,
     80: SelectFile,
     81: FileHash,
-    82: DeleteAllFiles,
+    82: StoredFiles,
+    84: DeleteFile,
+    85: DeleteAllFiles,
 }

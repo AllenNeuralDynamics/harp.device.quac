@@ -15,6 +15,9 @@ message(STATUS "Computed Git Hash: ${COMMIT_ID}")
 add_definitions(-DGIT_HASH="${COMMIT_ID}") # Usable in source code.
 # Advertise the hash of the same interface definition used to generate the clients.
 file(SHA1 "${CMAKE_CURRENT_LIST_DIR}/../device.yml" INTERFACE_HASH_STR)
+# Reconfigure when the interface changes so the advertised hash does not go stale.
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_LIST_DIR}/../device.yml")
 set(BYTE_ARRAY "")
 string(LENGTH "${INTERFACE_HASH_STR}" HEX_LEN)
 math(EXPR LOOP_MAX "${HEX_LEN} - 1")
