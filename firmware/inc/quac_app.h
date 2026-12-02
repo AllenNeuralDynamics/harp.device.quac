@@ -138,6 +138,9 @@ struct app_regs_t
     //TrapezoidSettings (&sawtooth_settings)[NUM_CHANNELS] = trapezoid_settings;
     //TrapezoidSettings (&triangle_settings)[NUM_CHANNELS] = trapezoid_settings;
 
+    uint8_t select_file; // Selected SD file ID, not a DAC channel index.
+    std::array<uint8_t, 32> file_hash; // Cached binary digest of the selected file.
+    uint8_t delete_all_files; // Backing byte for the command's write echo.
 };
 #pragma pack(pop)
 
@@ -213,9 +216,14 @@ void write_any_file_settings(msg_t& msg);
 void write_any_sine_settings(msg_t& msg);
 void write_any_trapezoid_settings(msg_t& msg);
 
-void read_any_waveform_hash(uint8_t address);
-
-void write_any_waveform_data(msg_t& msg);
+// Gates external DAC starts during access without disabling the GPIO interrupt.
+extern volatile bool sd_maintenance_active;
+void write_select_file(msg_t& msg);
+void read_file_hash(uint8_t address);
+void write_delete_all_files(msg_t& msg);
+// Extended WRITE only; the payload streams to FatFs rather than into app_regs.
+void write_upload_file_data(extended_msg_t& msg);
+void reset_sd_upload();
 
 bool player_is_ready(size_t channel, player_t player_type);
 

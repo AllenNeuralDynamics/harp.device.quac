@@ -127,7 +127,16 @@ RegSpec app_reg_specs[]
     RegSpec::U8Array(&app_regs.trapezoid_settings[3], sizeof(TrapezoidSettings),
         HarpCore::read_reg_generic, write_any_trapezoid_settings),
 
-    // TODO: File Waveform blobs.
+    // Append SD operations so the existing register addresses do not move.
+    RegSpec::U8(&app_regs.select_file,
+        HarpCore::read_reg_error, write_select_file),
+    RegSpec::U8Array(app_regs.file_hash.data(), app_regs.file_hash.size(),
+        read_file_hash, HarpCore::write_reg_error),
+    RegSpec::U8(&app_regs.delete_all_files,
+        HarpCore::read_reg_error, write_delete_all_files),
+    // Blob selects the core's extended dispatcher; the handler checks the wire type.
+    RegSpec::Blob(nullptr, WAVEFORM_MAX_BYTES,
+        HarpCore::read_reg_error, write_upload_file_data),
 };
 
 const size_t APP_REG_COUNT = std::size(app_reg_specs);
@@ -499,25 +508,6 @@ void write_any_trapezoid_settings(msg_t& msg)
 }
 
 
-void read_any_waveform_hash(uint8_t address)
-{
-    // Assumes we have connected to the SD card on reset and keep this hash
-    // updated each time we write a new waveform to the card via Harp interface.
-    HarpCore::read_reg_generic(address);
-}
-
-
-void write_any_waveform_data(msg_t& msg)
-{
-    irq_set_enabled(IO_IRQ_BANK0, false); // disable external triggers.
-    // TODO: implement this. Will need to be pseudo-Harp spec.
-    // ...
-    // also update waveform hash.
-    // ...
-    irq_set_enabled(IO_IRQ_BANK0, true); // reenable external triggers.
-}
-
-
 void update_app()
 {
     // FYI: external triggers are handled via interrupts on this core,
@@ -633,6 +623,8 @@ bool player_is_ready(size_t channel, player_t player_type)
 
 void reset_app()
 {
+    // Disarm uploads and clear the hash cache without removing saved files.
+    reset_sd_upload();
     // Init all digital inputs and outputs.
     for (size_t i = DI_PORT_BASE; i < DI_PORT_BASE + NUM_DIS; ++i)
     {
@@ -692,8 +684,10 @@ void reset_app()
     // Select default player (also does a reset).
     for (size_t i = 0; i < NUM_CHANNELS; ++i)
         select_player(i, player_t::sine); // claims buffer & applies settings.
-    // Launch core1.
+    // Hold the mutex while resetting core1 so it cannot be stopped while owning it.
+    mutex_enter_blocking(&sd_playback_mutex);
     multicore_reset_core1();
+    mutex_exit(&sd_playback_mutex);
     (void)multicore_fifo_pop_blocking(); // Wait until core1 is ready.
     multicore_launch_core1(core1main);
     disable_ao_channel_to_trigger_isr(nwide_mask<uint32_t>(NUM_CHANNELS));
@@ -801,15 +795,21 @@ void __not_in_flash_func(handle_digital_input)()
     uint32_t ao_ext_trigger_mask = 0;
     for (size_t i = 0; i < NUM_DIS; ++i)
     {
-        if (app_regs.di_pin_modes[i] != to_underlying(DIPinMode::EXTERNAL_TRIGGER))
+        // Suppress starts, but let the ISR continue to track pin changes and
+        // acknowledge interrupts so maintenance edges are not replayed.
+        if (sd_maintenance_active ||
+            app_regs.di_pin_modes[i] != to_underlying(DIPinMode::EXTERNAL_TRIGGER))
             continue;
-        if ((di_port_state >> i) & 1u)
+        if (((di_port_state & changed_pins) >> i) & 1u)
             ao_ext_trigger_mask |= app_regs.ao_channels_assigned_to_di[i];
     }
-    // For external triggers, filter out already-transferring channels.
+    // Skip busy channels and file players that could not rearm after SD changes.
     for (size_t i = 0; i < NUM_CHANNELS; ++i)
     {
-        if (bufs[i].is_transferring())
+        if (!((ao_ext_trigger_mask >> i) & 1u))
+            continue;
+        if (bufs[i].is_transferring() ||
+            (app_regs.active_players[i] == player_t::file && !file_players[i].is_ready()))
             ao_ext_trigger_mask &= ~(1u << i);
     }
 

@@ -1,9 +1,13 @@
 ## Setting up the Build Environment
 
 ### Install Submodules
-This project uses the [Harp Pico Core](https://github.com/harp-tech/core.pico) library as a submodule.
-Install it with:
+This project uses [Harp Pico Core](https://github.com/AllenNeuralDynamics/harp.core.pico)
+as a submodule. The SD upload firmware pins a commit from the upstream
+[extended-length branch](https://github.com/AllenNeuralDynamics/harp.core.pico/tree/feat-extended-length-message).
+From the repository root, synchronize the URL in existing checkouts and
+install the pinned submodules:
 ````
+git submodule sync --recursive
 git submodule update --init
 ````
 
@@ -45,3 +49,35 @@ Press-and-hold the Pico's BOOTSEL button and power it up (i.e: plug it into usb)
 At this point you do one of the following:
 * drag-and-drop the created **\*.uf2** file into the mass storage device that appears on your pc.
 * flash with [picotool](https://github.com/raspberrypi/picotool)
+
+## Uploading files to the SD card
+
+1. Write a file ID (`U8`, 0–255) to `SelectFile` (80). This does not change the SD card. Read `FileHash` (81) to get the selected file's 32-byte binary SHA-256 digest, or `READ_ERROR` if the file or a complete digest is missing.
+2. With the DACs idle, send one extended Harp WRITE to `UploadFileData` (83).
+   The payload is the exact file contents (up to 10,000,000 bytes). \
+   Select the ID again before every upload attempt, including retries.
+   A successfulupload replaces the selected file.
+3. After the write reply, read `FileHash` again and compare it with the SHA-256 of the file contents. The device stores the file as `QUAC/<id>.BIN` and its digest as `QUAC/<id>.SHA`. Both persist across resets; select the ID again after a reset. Use `QUAC/<id>.BIN` as the path in the existing file player settings. Playback requires one or more complete little-endian U16 samples; uploading bytes does not start playback.
+
+Write `U8` value `1` to `DeleteAllFiles` (82) with the DACs idle to remove the managed files and digests. It does not format the card or delete unrelated files. 
+Upload and delete reject running or paused transfers and do not accept external starts while using the card.`SelectFile` also rejects active SD-backed playback. Other Harp commands must wait for the in-flight response. 
+Allow longer response timeouts for large uploads and for deleting many files.
+
+The current Toolkit does not generate an extended-WRITE API. If constructing the `UploadFileData` request directly, use this format:
+
+| Field | Encoding |
+|---|---|
+| Message type | `0x12` (WRITE + ExtendedLength) |
+| Length | U32 little-endian, payload size + 7 |
+| Address, port, payload type | `83`, `255`, `0x01` (U8) |
+| Payload | File bytes, no timestamp or padding |
+| Checksum | U32 little-endian CRC-32/ISO-HDLC over all preceding bytes |
+
+Use extended framing even for short payloads. The firmware also accepts the legacy Blob type (`0x0D`) for extended uploads.
+
+Wait for an ordinary `WRITE` reply with a `TimestampedU32` payload equal to the request CRC. 
+An extended upload `WRITE_ERROR` carries zero in place of the CRC. Replies are suppressed when Harp reply muting is enabled. If receipt stalls for two seconds, stop sending the incomplete frame before retrying.
+Once an upload has begun replacing a file, an error clears `FileHash` and the device attempts to remove both files. If the card is removed or fails, cleanup may not be possible; check the card before retrying.
+
+The firmware separates transport integrity from file integrity: it checks the CRC over the header and payload, while the SHA-256 digest covers only the file bytes. 
+Two 512-byte buffers let the SHA accelerator and FatFs read the same sector without copying a whole upload into RAM. SD maintenance excludes core-1 file reads and refreshes idle file players before triggering resumes.

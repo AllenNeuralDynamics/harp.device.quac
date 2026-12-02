@@ -1,10 +1,20 @@
 cmake_minimum_required(VERSION 3.13)
 find_package(Git REQUIRED)
-execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --short HEAD OUTPUT_VARIABLE COMMIT_ID OUTPUT_STRIP_TRAILING_WHITESPACE)
+# Look up the firmware revision in the source tree, even for an out-of-tree build.
+execute_process(
+    COMMAND "${GIT_EXECUTABLE}" rev-parse --short HEAD
+    WORKING_DIRECTORY "${CMAKE_CURRENT_LIST_DIR}"
+    RESULT_VARIABLE GIT_RESULT
+    OUTPUT_VARIABLE COMMIT_ID
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+if (NOT GIT_RESULT STREQUAL "0")
+    message(FATAL_ERROR "Could not determine the firmware Git commit.")
+endif()
 message(STATUS "Computed Git Hash: ${COMMIT_ID}")
 add_definitions(-DGIT_HASH="${COMMIT_ID}") # Usable in source code.
-# Generate device.yml interface hash
-file(SHA1 "../../device.yml" INTERFACE_HASH_STR)
+# Advertise the hash of the same interface definition used to generate the clients.
+file(SHA1 "${CMAKE_CURRENT_LIST_DIR}/../device.yml" INTERFACE_HASH_STR)
 set(BYTE_ARRAY "")
 string(LENGTH "${INTERFACE_HASH_STR}" HEX_LEN)
 math(EXPR LOOP_MAX "${HEX_LEN} - 1")
@@ -17,8 +27,6 @@ message(STATUS "Device Interface SHA-1 Hash: ${INTERFACE_HASH_STR}")
 
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # for clang
-
-#add_definitions(-DDEBUG) # Uncomment for debugging
 
 set(PICO_BOARD pico2)
 set(PICO_PLATFORM rp2350-arm-s)
@@ -38,11 +46,11 @@ else()
 "variable or explicitly via 'cmake -DPICO_SDK_PATH=<path to pico sdk> ..'")
 endif()
 include(${PICO_SDK_PATH}/pico_sdk_init.cmake)
-pico_sdk_init()
 
 set(CMAKE_CXX_STANDARD 23)
 
 project(quac)
+pico_sdk_init()
 
 
 #add_compile_definitions(USE_PRINTF) # for debuggins sd card lib.
@@ -56,6 +64,7 @@ add_subdirectory(lib/etl lib_build/etl)
 add_executable(${PROJECT_NAME}
     src/main.cpp
     src/sd_hw_config.cpp
+    src/sd_upload.cpp
     src/quac_app.cpp
     src/core1_file_player.cpp
 )
@@ -94,14 +103,17 @@ target_link_libraries(${PROJECT_NAME}
     file_player
     no-OS-FatFS-SD-SDIO-SPI-RPi-Pico
     pico_multicore
+    pico_sha256 # DMA-backed hash of uploaded file contents.
     pico_util
+    etl::etl # CRC-32 of the extended Harp frame.
 )
 
 pico_add_extra_outputs(${PROJECT_NAME})
 
 if(DEBUG)
-  message(WARNING "Debug printf() messages from harp core to UART with baud \
-            rate 921600.")
+  # Keep SD diagnostics off the USB CDC channel used by Harp.
+  target_compile_definitions(${PROJECT_NAME} PRIVATE DEBUG)
+  message(STATUS "Debug printf() messages to UART at 921600 baud.")
   pico_enable_stdio_uart(${PROJECT_NAME} 1) # UART stdio for printf.
   # Additional libraries need to have stdio init also.
 endif()

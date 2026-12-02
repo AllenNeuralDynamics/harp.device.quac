@@ -413,6 +413,34 @@ registers:
     address: 79
     description: Specifies the trapezoid player settings for analog output channel 3.
 
+  SelectFile:
+    address: 80
+    type: U8
+    access: Write
+    description: >-
+      Selects an SD file by ID (0-255), refreshes FileHash without modifying the
+      file, and arms one upload attempt. Select again before retrying.
+
+  FileHash:
+    address: 81
+    type: U8
+    length: 32
+    access: Read
+    description: >-
+      Returns the 32-byte binary SHA-256 digest of the selected file contents,
+      not the upload frame CRC. Returns a read error if no digest is available.
+
+  DeleteAllFiles:
+    address: 82
+    type: U8
+    access: Write
+    description: >-
+      Write 1 while the DACs are idle to delete managed waveform files and
+      digest files. Does not delete unrelated SD card contents.
+
+# Address 83 is reserved for UploadFileData. The current schema cannot describe
+# a variable-length, extended-WRITE-only register.
+# See firmware/README.md for the wire format.
 bitMasks:
   DigitalInputs:
     description: Specifies the external trigger input lines available on the device.
