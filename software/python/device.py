@@ -14,6 +14,8 @@ from harp.protocol import (
     PayloadType,
     RegisterBase,
     RegisterFloat,
+    RegisterU8,
+    RegisterU8Array,
     StringConverter,
     StructPayload,
 )
@@ -121,6 +123,9 @@ __all__ = [
     "TrapezoidSettings1",
     "TrapezoidSettings2",
     "TrapezoidSettings3",
+    "SelectFile",
+    "FileHash",
+    "DeleteAllFiles",
     "REGISTER_MAP",
 ]
 
@@ -899,8 +904,7 @@ class AOChannelsAssignedToDI3(RegisterBase[DigitalInputs]):
 
 
 class DO0PinMode(RegisterBase[DOPinMode]):
-    """Digital Output 0's pin function assignment.
-"""
+    """Digital Output 0's pin function assignment."""
 
     address: ClassVar[int] = 56
     payload_type: ClassVar[PayloadType] = PayloadType.U8
@@ -908,8 +912,7 @@ class DO0PinMode(RegisterBase[DOPinMode]):
 
 
 class DO1PinMode(RegisterBase[DOPinMode]):
-    """Digital Output 1's pin function assignment.
-"""
+    """Digital Output 1's pin function assignment."""
 
     address: ClassVar[int] = 57
     payload_type: ClassVar[PayloadType] = PayloadType.U8
@@ -917,8 +920,7 @@ class DO1PinMode(RegisterBase[DOPinMode]):
 
 
 class DO2PinMode(RegisterBase[DOPinMode]):
-    """Digital Output 2's pin function assignment.
-"""
+    """Digital Output 2's pin function assignment."""
 
     address: ClassVar[int] = 58
     payload_type: ClassVar[PayloadType] = PayloadType.U8
@@ -926,8 +928,7 @@ class DO2PinMode(RegisterBase[DOPinMode]):
 
 
 class DO3PinMode(RegisterBase[DOPinMode]):
-    """Digital Output 3's pin function assignment.
-"""
+    """Digital Output 3's pin function assignment."""
 
     address: ClassVar[int] = 59
     payload_type: ClassVar[PayloadType] = PayloadType.U8
@@ -1094,6 +1095,25 @@ class TrapezoidSettings3(RegisterBase[TrapezoidSettings3Payload]):
     payload_class = TrapezoidSettings3Payload
 
 
+class SelectFile(RegisterU8):
+    """Selects an SD file by ID (0-255), refreshes FileHash without modifying the file, and arms one upload attempt. Select again before retrying."""
+
+    address: ClassVar[int] = 80
+
+
+class FileHash(RegisterU8Array):
+    """Returns the 32-byte binary SHA-256 digest of the selected file contents, not the upload frame CRC. Returns a read error if no digest is available."""
+
+    address: ClassVar[int] = 81
+    length: int = 32
+
+
+class DeleteAllFiles(RegisterU8):
+    """Write 1 while the DACs are idle to delete managed waveform files and digest files. Does not delete unrelated SD card contents."""
+
+    address: ClassVar[int] = 82
+
+
 REGISTER_MAP: dict[int, type[RegisterBase[Any]]] = {
     **_CORE_REGISTER_MAP,
     32: DOPortState,
@@ -1144,4 +1164,7 @@ REGISTER_MAP: dict[int, type[RegisterBase[Any]]] = {
     77: TrapezoidSettings1,
     78: TrapezoidSettings2,
     79: TrapezoidSettings3,
+    80: SelectFile,
+    81: FileHash,
+    82: DeleteAllFiles,
 }
