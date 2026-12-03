@@ -434,7 +434,7 @@ class FileSettings0Payload(StructPayload[np.uint8], length=45):
     """Specifies the sample update rate in hertz."""
 
     path: str = Field(StringConverter(33), offset=12)
-    """Specifies the null-terminated path of the waveform file on the SD card."""
+    """Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples."""
 
 
 class FileSettings1Payload(StructPayload[np.uint8], length=45):
@@ -450,7 +450,7 @@ class FileSettings1Payload(StructPayload[np.uint8], length=45):
     """Specifies the sample update rate in hertz."""
 
     path: str = Field(StringConverter(33), offset=12)
-    """Specifies the null-terminated path of the waveform file on the SD card."""
+    """Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples."""
 
 
 class FileSettings2Payload(StructPayload[np.uint8], length=45):
@@ -466,7 +466,7 @@ class FileSettings2Payload(StructPayload[np.uint8], length=45):
     """Specifies the sample update rate in hertz."""
 
     path: str = Field(StringConverter(33), offset=12)
-    """Specifies the null-terminated path of the waveform file on the SD card."""
+    """Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples."""
 
 
 class FileSettings3Payload(StructPayload[np.uint8], length=45):
@@ -482,7 +482,7 @@ class FileSettings3Payload(StructPayload[np.uint8], length=45):
     """Specifies the sample update rate in hertz."""
 
     path: str = Field(StringConverter(33), offset=12)
-    """Specifies the null-terminated path of the waveform file on the SD card."""
+    """Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples."""
 
 
 class SineSettings0Payload(StructPayload[np.uint8], length=28):
@@ -834,7 +834,7 @@ class DacFinished(RegisterBase[AnalogOutputs]):
 
 
 class DacSchedulerError(RegisterBase[AnalogOutputs]):
-    """Reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing."""
+    """Reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing."""
 
     address: ClassVar[int] = 47
     payload_type: ClassVar[PayloadType] = PayloadType.U8

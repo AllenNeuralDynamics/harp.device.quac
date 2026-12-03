@@ -57,7 +57,22 @@ At this point you do one of the following:
    The payload is the exact file contents (up to 10,000,000 bytes). \
    Select the ID again before every upload attempt, including retries.
    A successful upload replaces the selected file.
-3. After the write reply, read `FileHash` again and compare it with the SHA-256 of the file contents. The device stores the file as `QUAC/<id>.BIN` and its digest as `QUAC/<id>.SHA`. Both persist across resets; select the ID again after a reset. Use `QUAC/<id>.BIN` as the path in the existing file player settings. Playback requires one or more complete little-endian U16 samples; uploading bytes does not start playback.
+3. After the write reply, read `FileHash` again and compare it with the SHA-256 of the file contents. The device stores the file as `QUAC/<id>.BIN` and its digest as `QUAC/<id>.SHA`. Both persist across resets; select the ID again after a reset. Uploading bytes does not start playback; see [Playing uploaded files](#playing-uploaded-files).
+
+## Playing uploaded files
+
+Set `FileSettings<n>.Path` to `QUAC/<id>.BIN` to play the file uploaded with that ID on channel `n`. After a reset, each channel's path defaults to the ID that matches the channel (`QUAC/0.BIN` to `QUAC/3.BIN`).
+
+A `FileSettings` write fails with `WRITE_ERROR` and keeps the previous settings in any of these cases:
+- the path is not null-terminated within its 33 bytes;
+- the file does not exist or is a directory;
+- the file does not hold one or more complete little-endian U16 samples.
+
+Upload the file before writing the settings.
+
+Re-uploading a file replaces it on channels that play it; channels whose active player is the file player reload it automatically. If a file is deleted, its channel stays unarmed (`DacReady` is clear) until the file is uploaded again or the settings change.
+
+A `Duration` longer than the file plays the whole file once per cycle. If the card cannot be read during playback, the channel stops and the device sends a `DacSchedulerError` event for it instead of halting.
 
 ## Listing and deleting files
 

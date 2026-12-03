@@ -186,6 +186,9 @@ void write_any_channel_active_player(msg_t& msg);
 
 void select_player(size_t channel, player_t player);
 
+// True if the path is null-terminated and names a file with whole U16 samples.
+bool file_settings_playable(const FileSettings& settings);
+
 
 
 /**
@@ -206,7 +209,19 @@ void write_settings(msg_t& msg)
             HarpCore::send_harp_reply(WRITE_ERROR, msg.header.address);
         return;
     }
+    const SETTINGS old_settings = settings_arr[i];
     HarpCore::copy_msg_payload_to_register(msg);
+    // Reject a file path that cannot be played now and keep the old settings.
+    if constexpr (PLAYER_ENUM == player_t::file)
+    {
+        if (!file_settings_playable(settings_arr[i]))
+        {
+            settings_arr[i] = old_settings;
+            if (!HarpCore::is_muted())
+                HarpCore::send_harp_reply(WRITE_ERROR, msg.header.address);
+            return;
+        }
+    }
     // Re-setup the player if it is active. (i.e: apply_settings() and setup())
     if (player_t(app_regs.active_players[i]) == PLAYER_ENUM)
         select_player(i, PLAYER_ENUM);

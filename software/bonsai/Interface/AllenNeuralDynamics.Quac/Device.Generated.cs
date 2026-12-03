@@ -2210,9 +2210,9 @@ namespace AllenNeuralDynamics.Quac
     }
 
     /// <summary>
-    /// Represents a register that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
+    /// Represents a register that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
     /// </summary>
-    [Description("Reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
+    [Description("Reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
     public partial class DacSchedulerError
     {
         /// <summary>
@@ -7234,16 +7234,16 @@ namespace AllenNeuralDynamics.Quac
 
     /// <summary>
     /// Represents an operator that creates a message payload
-    /// that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
+    /// that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
     /// </summary>
     [DisplayName("DacSchedulerErrorPayload")]
-    [Description("Creates a message payload that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
+    [Description("Creates a message payload that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
     public partial class CreateDacSchedulerErrorPayload
     {
         /// <summary>
-        /// Gets or sets the value that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
+        /// Gets or sets the value that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
         /// </summary>
-        [Description("The value that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
+        [Description("The value that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
         public AnalogOutputs DacSchedulerError { get; set; }
 
         /// <summary>
@@ -7256,7 +7256,7 @@ namespace AllenNeuralDynamics.Quac
         }
 
         /// <summary>
-        /// Creates a message that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
+        /// Creates a message that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
         /// </summary>
         /// <param name="messageType">Specifies the type of the created message.</param>
         /// <returns>A new message for the DacSchedulerError register.</returns>
@@ -7268,14 +7268,14 @@ namespace AllenNeuralDynamics.Quac
 
     /// <summary>
     /// Represents an operator that creates a timestamped message payload
-    /// that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
+    /// that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
     /// </summary>
     [DisplayName("TimestampedDacSchedulerErrorPayload")]
-    [Description("Creates a timestamped message payload that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
+    [Description("Creates a timestamped message payload that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
     public partial class CreateTimestampedDacSchedulerErrorPayload : CreateDacSchedulerErrorPayload
     {
         /// <summary>
-        /// Creates a timestamped message that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
+        /// Creates a timestamped message that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
         /// </summary>
         /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
         /// <param name="messageType">Specifies the type of the created message.</param>
@@ -8393,9 +8393,9 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency { get; set; } = 500000;
 
         /// <summary>
-        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card.
+        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
-        [Description("Specifies the null-terminated path of the waveform file on the SD card.")]
+        [Description("Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.")]
         public string Path { get; set; } = string.Empty;
 
         /// <summary>
@@ -8470,9 +8470,9 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency { get; set; } = 500000;
 
         /// <summary>
-        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card.
+        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
-        [Description("Specifies the null-terminated path of the waveform file on the SD card.")]
+        [Description("Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.")]
         public string Path { get; set; } = string.Empty;
 
         /// <summary>
@@ -8547,9 +8547,9 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency { get; set; } = 500000;
 
         /// <summary>
-        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card.
+        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
-        [Description("Specifies the null-terminated path of the waveform file on the SD card.")]
+        [Description("Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.")]
         public string Path { get; set; } = string.Empty;
 
         /// <summary>
@@ -8624,9 +8624,9 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency { get; set; } = 500000;
 
         /// <summary>
-        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card.
+        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
-        [Description("Specifies the null-terminated path of the waveform file on the SD card.")]
+        [Description("Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.")]
         public string Path { get; set; } = string.Empty;
 
         /// <summary>
@@ -9918,7 +9918,7 @@ namespace AllenNeuralDynamics.Quac
         /// <param name="cycles">Specifies how many times the waveform is played, or zero to play it indefinitely.</param>
         /// <param name="duration">Specifies the duration of a single cycle in microseconds, or zero to play the whole waveform.</param>
         /// <param name="updateFrequency">Specifies the sample update rate in hertz.</param>
-        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card.</param>
+        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.</param>
         public FileSettings0Payload(
             uint cycles,
             uint duration,
@@ -9947,7 +9947,7 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency;
 
         /// <summary>
-        /// Specifies the null-terminated path of the waveform file on the SD card.
+        /// Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
         public string Path;
 
@@ -9981,7 +9981,7 @@ namespace AllenNeuralDynamics.Quac
         /// <param name="cycles">Specifies how many times the waveform is played, or zero to play it indefinitely.</param>
         /// <param name="duration">Specifies the duration of a single cycle in microseconds, or zero to play the whole waveform.</param>
         /// <param name="updateFrequency">Specifies the sample update rate in hertz.</param>
-        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card.</param>
+        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.</param>
         public FileSettings1Payload(
             uint cycles,
             uint duration,
@@ -10010,7 +10010,7 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency;
 
         /// <summary>
-        /// Specifies the null-terminated path of the waveform file on the SD card.
+        /// Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
         public string Path;
 
@@ -10044,7 +10044,7 @@ namespace AllenNeuralDynamics.Quac
         /// <param name="cycles">Specifies how many times the waveform is played, or zero to play it indefinitely.</param>
         /// <param name="duration">Specifies the duration of a single cycle in microseconds, or zero to play the whole waveform.</param>
         /// <param name="updateFrequency">Specifies the sample update rate in hertz.</param>
-        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card.</param>
+        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.</param>
         public FileSettings2Payload(
             uint cycles,
             uint duration,
@@ -10073,7 +10073,7 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency;
 
         /// <summary>
-        /// Specifies the null-terminated path of the waveform file on the SD card.
+        /// Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
         public string Path;
 
@@ -10107,7 +10107,7 @@ namespace AllenNeuralDynamics.Quac
         /// <param name="cycles">Specifies how many times the waveform is played, or zero to play it indefinitely.</param>
         /// <param name="duration">Specifies the duration of a single cycle in microseconds, or zero to play the whole waveform.</param>
         /// <param name="updateFrequency">Specifies the sample update rate in hertz.</param>
-        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card.</param>
+        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.</param>
         public FileSettings3Payload(
             uint cycles,
             uint duration,
@@ -10136,7 +10136,7 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency;
 
         /// <summary>
-        /// Specifies the null-terminated path of the waveform file on the SD card.
+        /// Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
         public string Path;
 

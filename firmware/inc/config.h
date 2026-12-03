@@ -36,9 +36,10 @@ using T = uint16_t; // Double Buffer Data Transfer Type.
 
 inline constexpr size_t NUM_PLAYER_TYPES = 3;
 inline constexpr size_t NUM_CHANNELS = 4;
+// Each channel defaults to the uploaded file whose ID matches the channel.
 inline constexpr std::array<const char*, NUM_CHANNELS> DEFAULT_FILENAMES
 {{
-    "channel_0.bin", "channel_1.bin", "channel_2.bin", "channel_3.bin"
+    "QUAC/0.BIN", "QUAC/1.BIN", "QUAC/2.BIN", "QUAC/3.BIN"
 }};
 
 inline constexpr size_t WAVEFORM_MAX_WORDS = 5'000'000;

@@ -5,7 +5,10 @@
 #     "harp",
 # ]
 # ///
-"""Trigger four file-based waveforms across all analog output channels."""
+"""Trigger four file-based waveforms across all analog output channels.
+
+Upload the waveforms as file IDs 0-3 first; channel i plays QUAC/<i>.BIN.
+"""
 
 import os
 import threading
@@ -41,7 +44,7 @@ with serial.open_device(quac, port=COM_PORT) as device:
     settings = [
         FILE_SETTINGS[i].payload_class(
             cycles=cycles, duration=duration_us,
-            update_frequency=update_frequency_hz, path=f"channel_{i}.bin",
+            update_frequency=update_frequency_hz, path=f"QUAC/{i}.BIN",
         )
         for i in range(NUM_CHANNELS)
     ]

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <cstring>
 #include <optional>
 #include <span>
 #include <strings.h>
@@ -451,6 +452,21 @@ void reply_to_command(msg_t& msg, bool ok)
 }
 
 } // namespace
+
+bool file_settings_playable(const FileSettings& settings)
+{
+    // The sender must include the terminator; the register is not cleared first.
+    if (std::memchr(settings.path, '\0', sizeof(settings.path)) == nullptr)
+        return false;
+    // A lookup is brief, so other channels may keep playing; just exclude
+    // core-1 FatFs reads while it runs.
+    FILINFO info{};
+    mutex_enter_blocking(&sd_playback_mutex);
+    const FRESULT result = f_stat(settings.path, &info);
+    mutex_exit(&sd_playback_mutex);
+    return result == FR_OK && !(info.fattrib & AM_DIR) &&
+           FilePlayer<T, READ_BUF_SIZE>::playable_size(info.fsize);
+}
 
 void reset_sd_upload()
 {

@@ -26,11 +26,17 @@ public:
     {
         // After SD maintenance the path may be missing or contain incomplete
         // samples. Do not prefetch or arm playback unless it can produce samples.
-        if (open_file() && f_size(&fil_) >= sizeof(T) && f_size(&fil_) % sizeof(T) == 0)
+        if (open_file() && playable_size(f_size(&fil_)))
             SourcePlayer<T, BUF_SIZE>::setup();
         else
             SourcePlayer<T, BUF_SIZE>::reset();
     }
+
+/**
+ * \brief true if a file of this size holds one or more whole samples.
+ */
+    static constexpr bool playable_size(FSIZE_t num_bytes)
+    {return num_bytes >= sizeof(T) && num_bytes % sizeof(T) == 0;}
 
 /**
  * \brief
@@ -59,8 +65,8 @@ public:
         // the new settings.
         if (file_is_open())
             return open_file(settings_.path);
-        // FIXME: edge case where we specify reading a subset of the file that
-        //   is longer than the actual file. We need to check f_size.
+        // A duration longer than the file needs no check: reaching the end of
+        // the file ends the cycle early (see source_finished()).
         return true;
     }
 
@@ -142,9 +148,12 @@ protected:
     inline void transfer_source_chunk(T* dest, size_t num_bytes,
                                size_t& bytes_transferred)
     {
-        FRESULT fr = f_read(&fil_, dest, num_bytes, &bytes_transferred);
-        if (fr != FR_OK) // TODO: better error handling instead of panicking.
-        {panic("Could not read data from file!\r\n");}
+        if (f_read(&fil_, dest, num_bytes, &bytes_transferred) != FR_OK)
+        {
+            // E.g. the card was removed. Stop this channel, not the device.
+            bytes_transferred = 0;
+            this->handle_source_error();
+        }
     }
 
 /**

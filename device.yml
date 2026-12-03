@@ -141,7 +141,8 @@ registers:
     maskType: AnalogOutputs
     description: >-
       Reports which analog output channels were aborted because their player
-      could not produce samples fast enough for the current settings.
+      could not produce samples fast enough for the current settings, or
+      could not read its waveform file from the SD card.
       Affected channels are reset automatically.
       Note that while the error indicates which channel failed and has been
       aborted and reset, the source of the error may be an interaction effect
@@ -282,7 +283,10 @@ registers:
         offset: 12
         length: 33
         interfaceType: string
-        description: Specifies the null-terminated path of the waveform file on the SD card.
+        description: >-
+          Specifies the null-terminated path of the waveform file on the SD
+          card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if
+          the file does not exist or does not hold whole U16 samples.
   FileSettings1:
     <<: *fileSettings
     address: 69
