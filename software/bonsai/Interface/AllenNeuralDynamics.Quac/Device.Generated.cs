@@ -5735,9 +5735,9 @@ namespace AllenNeuralDynamics.Quac
     }
 
     /// <summary>
-    /// Represents a register that selects an SD file by ID (0-255), refreshes FileHash without modifying the file, and arms one upload attempt. Select again before retrying.
+    /// Represents a register that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.
     /// </summary>
-    [Description("Selects an SD file by ID (0-255), refreshes FileHash without modifying the file, and arms one upload attempt. Select again before retrying.")]
+    [Description("Selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.")]
     public partial class SelectFile
     {
         /// <summary>
@@ -9576,16 +9576,16 @@ namespace AllenNeuralDynamics.Quac
 
     /// <summary>
     /// Represents an operator that creates a message payload
-    /// that selects an SD file by ID (0-255), refreshes FileHash without modifying the file, and arms one upload attempt. Select again before retrying.
+    /// that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.
     /// </summary>
     [DisplayName("SelectFilePayload")]
-    [Description("Creates a message payload that selects an SD file by ID (0-255), refreshes FileHash without modifying the file, and arms one upload attempt. Select again before retrying.")]
+    [Description("Creates a message payload that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.")]
     public partial class CreateSelectFilePayload
     {
         /// <summary>
-        /// Gets or sets the value that selects an SD file by ID (0-255), refreshes FileHash without modifying the file, and arms one upload attempt. Select again before retrying.
+        /// Gets or sets the value that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.
         /// </summary>
-        [Description("The value that selects an SD file by ID (0-255), refreshes FileHash without modifying the file, and arms one upload attempt. Select again before retrying.")]
+        [Description("The value that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.")]
         public byte SelectFile { get; set; }
 
         /// <summary>
@@ -9598,7 +9598,7 @@ namespace AllenNeuralDynamics.Quac
         }
 
         /// <summary>
-        /// Creates a message that selects an SD file by ID (0-255), refreshes FileHash without modifying the file, and arms one upload attempt. Select again before retrying.
+        /// Creates a message that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.
         /// </summary>
         /// <param name="messageType">Specifies the type of the created message.</param>
         /// <returns>A new message for the SelectFile register.</returns>
@@ -9610,14 +9610,14 @@ namespace AllenNeuralDynamics.Quac
 
     /// <summary>
     /// Represents an operator that creates a timestamped message payload
-    /// that selects an SD file by ID (0-255), refreshes FileHash without modifying the file, and arms one upload attempt. Select again before retrying.
+    /// that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.
     /// </summary>
     [DisplayName("TimestampedSelectFilePayload")]
-    [Description("Creates a timestamped message payload that selects an SD file by ID (0-255), refreshes FileHash without modifying the file, and arms one upload attempt. Select again before retrying.")]
+    [Description("Creates a timestamped message payload that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.")]
     public partial class CreateTimestampedSelectFilePayload : CreateSelectFilePayload
     {
         /// <summary>
-        /// Creates a timestamped message that selects an SD file by ID (0-255), refreshes FileHash without modifying the file, and arms one upload attempt. Select again before retrying.
+        /// Creates a timestamped message that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.
         /// </summary>
         /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
         /// <param name="messageType">Specifies the type of the created message.</param>

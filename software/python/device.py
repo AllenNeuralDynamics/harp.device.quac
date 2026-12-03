@@ -1098,7 +1098,7 @@ class TrapezoidSettings3(RegisterBase[TrapezoidSettings3Payload]):
 
 
 class SelectFile(RegisterU8):
-    """Selects an SD file by ID (0-255), refreshes FileHash without modifying the file, and arms one upload attempt. Select again before retrying."""
+    """Selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback."""
 
     address: ClassVar[int] = 80
 
