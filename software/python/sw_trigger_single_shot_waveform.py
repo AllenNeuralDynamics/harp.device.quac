@@ -7,7 +7,8 @@
 # ///
 """Trigger four file-based waveforms across all analog output channels.
 
-Upload the waveforms as file IDs 0-3 first; channel i plays QUAC/<i>.BIN.
+Upload the waveforms first; FILE_IDS maps each channel to QUAC/<id>.BIN.
+Files must contain one or more complete little-endian U16 samples.
 """
 
 import os
@@ -15,6 +16,7 @@ import threading
 from time import sleep
 
 from harp import serial
+from harp.device.client import DeviceError
 from harp.protocol import HarpMessage
 
 import device as quac
@@ -24,6 +26,7 @@ COM_PORT = "/dev/ttyACM0" if os.name == "posix" else "COM3"
 
 WAVEFORM_TYPE = quac.PlayerType.FILE
 NUM_CHANNELS = 4
+FILE_IDS = [250] * NUM_CHANNELS # use [0, 1, 2, 3] for separate uploaded files
 
 duration_us = 0 # play the whole file
 cycles = 1 # play once
@@ -41,10 +44,21 @@ FILE_SETTINGS = [
 # old "ibl.bin" argument); use device.subscribe_all() if that's needed again.
 with serial.open_device(quac, port=COM_PORT) as device:
 
+    # Check availability before changing any players. The bitmap proves
+    # existence only; the FileSettings write also validates the sample count.
+    bitmap = device.read(quac.StoredFiles).payload_bytes
+    stored_ids = [i for i in range(256) if bitmap[i // 8] & (1 << (i % 8))]
+    missing_ids = sorted(set(FILE_IDS) - set(stored_ids))
+    if missing_ids:
+        raise RuntimeError(
+            f"Missing waveform file IDs: {missing_ids}. "
+            f"Stored file IDs: {stored_ids}. Upload the missing files or change FILE_IDS."
+        )
+
     settings = [
         FILE_SETTINGS[i].payload_class(
             cycles=cycles, duration=duration_us,
-            update_frequency=update_frequency_hz, path=f"QUAC/{i}.BIN",
+            update_frequency=update_frequency_hz, path=f"QUAC/{FILE_IDS[i]}.BIN",
         )
         for i in range(NUM_CHANNELS)
     ]
@@ -58,8 +72,16 @@ with serial.open_device(quac, port=COM_PORT) as device:
 
     # Apply settings.
     for i in range(NUM_CHANNELS):
-        print(f"Applying FileSettings for waveform {i}.")
-        reply = device.write(FILE_SETTINGS[i], settings[i])
+        print(f"Applying FileSettings for waveform {i}: {settings[i].path}.")
+        try:
+            reply = device.write(FILE_SETTINGS[i], settings[i])
+        except DeviceError as exc:
+            raise RuntimeError(
+                f"FileSettings{i} rejected {settings[i].path!r}. "
+                "Ensure the channel is idle and the SD file is readable and "
+                "contains a nonzero, even number of bytes (U16 samples). "
+                "The error reply contains the previous settings, not the rejected path."
+            ) from exc
         print(f"Read back: ({reply.message_type.name}) {reply.payload}")
 
     # Ensure waveform is ready.

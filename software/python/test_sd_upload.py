@@ -26,7 +26,7 @@ from harp.protocol import (
 import device as quac
 
 MAX_UPLOAD_BYTES = 10_000_000
-DEFAULT_SIZE = 513
+DEFAULT_SIZE = 512 # must be an even number
 
 
 class UploadFileData(RegisterU8Array, ExtendedLengthRegister):
