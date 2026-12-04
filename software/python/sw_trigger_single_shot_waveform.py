@@ -9,6 +9,29 @@
 
 Upload the waveforms first; FILE_IDS maps each channel to QUAC/<id>.BIN.
 Files must contain one or more complete little-endian U16 samples.
+
+From the repository root, upload the same 1 s multi-sine waveform sampled at
+10 kHz to files QUAC/0.BIN through QUAC/3.BIN (replace COM3 as needed):
+
+    uv run software/python/test_sd_upload.py --port COM3 --upload --sine-waveform --file-id 0
+    uv run software/python/test_sd_upload.py --port COM3 --upload --sine-waveform --file-id 1
+    uv run software/python/test_sd_upload.py --port COM3 --upload --sine-waveform --file-id 2
+    uv run software/python/test_sd_upload.py --port COM3 --upload --sine-waveform --file-id 3
+
+Uploads require unused IDs. If an ID already has a digest, either reuse its
+existing waveform or deliberately delete it before uploading a replacement:
+
+    uv run software/python/test_sd_upload.py --port COM3 --delete --file-id 0
+
+Repeat deletion only for the IDs you intend to replace. Uploads verify the
+stored SHA-256 digest automatically. To verify a file again without uploading:
+
+    uv run software/python/test_sd_upload.py --port COM3 --verify-only --sine-waveform --file-id 0
+
+Set COM_PORT to the same port, FILE_IDS = [0, 1, 2, 3], and
+update_frequency_hz = 10_000 below, then run:
+
+    uv run software/python/sw_trigger_single_shot_waveform.py
 """
 
 import os
@@ -26,11 +49,11 @@ COM_PORT = "/dev/ttyACM0" if os.name == "posix" else "COM3"
 
 WAVEFORM_TYPE = quac.PlayerType.FILE
 NUM_CHANNELS = 4
-FILE_IDS = [250] * NUM_CHANNELS # use [0, 1, 2, 3] for separate uploaded files
+FILE_IDS = [0, 1, 2, 3] # use [0, 1, 2, 3] for separate uploaded files
 
 duration_us = 0 # play the whole file
 cycles = 1 # play once
-update_frequency_hz = 500_000
+update_frequency_hz = 10_000
 
 # ----END OF CUSTOM SETTINGS-----------------------------------------
 

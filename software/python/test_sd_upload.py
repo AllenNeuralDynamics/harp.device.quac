@@ -42,6 +42,21 @@ def make_test_payload(size: int) -> bytes:
     return pattern * blocks + pattern[:tail]
 
 
+def make_sine_waveform_payload() -> bytes:
+    """Return 1 s at 10 kHz as little-endian U16 PCM (10 + 30 + 100 Hz).
+
+    Each tone has equal amplitude; dividing the sum by three keeps it within
+    the DAC's +/-10 V range. Playback must use UpdateFrequency = 10_000 Hz.
+    """
+    sample_rate_hz = 10_000
+    frequencies_hz = (10, 30, 100)
+    t = np.arange(sample_rate_hz, dtype=np.float64) / sample_rate_hz
+    waveform = sum(np.sin(2 * np.pi * frequency * t) for frequency in frequencies_hz)
+    waveform /= len(frequencies_hz)
+    samples = np.rint((np.clip(waveform, -1, 1) + 1) * 32767.5)
+    return samples.astype("<u2").tobytes()
+
+
 def stored_file_ids(dev: Device) -> list[int]:
     bitmap = dev.read(quac.StoredFiles).payload_bytes
     if len(bitmap) != 32:
@@ -110,8 +125,19 @@ def main() -> None:
     mode.add_argument("--list", action="store_true", help="List the stored file IDs")
     mode.add_argument("--delete", action="store_true", help="Delete a file ID on a disposable card")
     parser.add_argument("--file-id", type=int, help="Unused ID (0-255) on a disposable card")
-    parser.add_argument("--size", type=int, default=DEFAULT_SIZE, help="Test bytes (default: 513)")
+    pattern = parser.add_mutually_exclusive_group()
+    pattern.add_argument(
+        "--size", type=int, default=DEFAULT_SIZE,
+        help="Byte-pattern test size (default: %(default)s)",
+    )
+    pattern.add_argument(
+        "--sine-waveform", action="store_true",
+        help="Use 1 s of 100 + 300 + 700 Hz sine waves sampled at 10 kHz "
+             "(20,000 bytes); play back with UpdateFrequency = 10000",
+    )
     args = parser.parse_args()
+    if args.sine_waveform and not (args.upload or args.verify_only):
+        parser.error("--sine-waveform requires --upload or --verify-only")
     if args.upload or args.verify_only or args.delete:
         if args.file_id is None or not 0 <= args.file_id <= 255:
             parser.error("--upload, --verify-only, and --delete require --file-id between 0 and 255")
@@ -126,7 +152,11 @@ def main() -> None:
         with serial.open_device(quac, port=args.port) as dev:
             print(f"Harp Quac (WhoAmI {quac.WHO_AM_I}) on {args.port}.")
             if args.upload or args.verify_only:
-                check_file(dev, args.file_id, make_test_payload(args.size), upload=args.upload)
+                data = (
+                    make_sine_waveform_payload()
+                    if args.sine_waveform else make_test_payload(args.size)
+                )
+                check_file(dev, args.file_id, data, upload=args.upload)
             elif args.delete:
                 delete_file(dev, args.file_id)
             elif args.list:
