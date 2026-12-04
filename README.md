@@ -131,7 +131,7 @@ The following settings are common to each Player.
 ### FilePlayer Waveforms from the SD Card 💾
 
 #### Settings
-* `path`: filepath on the SD card (32-character limit max)
+* `path`: filepath on the SD card (32-character limit max). Files uploaded over Harp are stored as `QUAC/<id>.BIN`, and each channel defaults to `QUAC/<channel>.BIN`. Writing settings for a missing file, or one that doesn't hold whole 16-bit samples, returns a write error.
 
 #### Example Settings: play a file once
 | Setting               | Value         | Note                                                            |
@@ -139,7 +139,7 @@ The following settings are common to each Player.
 | `cycles`              | 1             | play the following settings once                                |
 | `duration_us`         | 0             | play the file to completion                                     |
 | `update_frequency_hz` | 500000        | max update rate (might be different depending on file).         |
-| `path`                | channel_0.bin | assumes this file exists at the top level folder in the SD card |
+| `path`                | QUAC/0.BIN    | the file uploaded with ID 0                                     |
 
 #### Example Settings: play a file multiple times
 | Setting               | Value         | Note                                       |
@@ -147,7 +147,7 @@ The following settings are common to each Player.
 | `cycles`              | 3             | loop back and play the entire file 3 times |
 | `duration_us`         | 0             |                                            |
 | `update_frequency_hz` | 500000        |                                            |
-| `path`                | channel_0.bin |                                            |
+| `path`                | QUAC/0.BIN    |                                            |
 
 
 The _quac_ board reads files in 16-bit little-endian _Pulse-Code Modulation_ (PCM) format.
@@ -188,7 +188,8 @@ with open(FILENAME, "wb") as file:
 ```
 
 #### Uploading Waveforms ♒︎➝💾
-Currently waveforms must be uploaded to the SD card manually.
+Upload waveforms over Harp with `SelectFile` and `UploadFileData`; see [Uploading files to the SD card](./firmware/README.md#uploading-files-to-the-sd-card).
+Files can also be copied to the SD card manually and played by path.
 
 > [!WARNING]
 > Power down the device before removing or inserting the SD card.

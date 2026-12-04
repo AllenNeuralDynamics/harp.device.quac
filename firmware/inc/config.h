@@ -34,16 +34,16 @@ struct DACPins
 
 using T = uint16_t; // Double Buffer Data Transfer Type.
 
-inline constexpr size_t SHA256_NUM_BYTES = 8;
-
 inline constexpr size_t NUM_PLAYER_TYPES = 3;
 inline constexpr size_t NUM_CHANNELS = 4;
+// Each channel defaults to the uploaded file whose ID matches the channel.
 inline constexpr std::array<const char*, NUM_CHANNELS> DEFAULT_FILENAMES
 {{
-    "channel_0.bin", "channel_1.bin", "channel_2.bin", "channel_3.bin"
+    "QUAC/0.BIN", "QUAC/1.BIN", "QUAC/2.BIN", "QUAC/3.BIN"
 }};
 
 inline constexpr size_t WAVEFORM_MAX_WORDS = 5'000'000;
+// The extended upload limit is a byte count and does not depend on playback settings.
 inline constexpr size_t WAVEFORM_MAX_BYTES = WAVEFORM_MAX_WORDS * sizeof(T);
 
 inline constexpr size_t SD_CHUNK_SIZE_BYTES = 32768; // must be a factor of 512
