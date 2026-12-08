@@ -91,7 +91,12 @@ namespace AllenNeuralDynamics.Quac
             { 76, typeof(TrapezoidSettings0) },
             { 77, typeof(TrapezoidSettings1) },
             { 78, typeof(TrapezoidSettings2) },
-            { 79, typeof(TrapezoidSettings3) }
+            { 79, typeof(TrapezoidSettings3) },
+            { 80, typeof(SelectFile) },
+            { 81, typeof(FileHash) },
+            { 82, typeof(StoredFiles) },
+            { 84, typeof(DeleteFile) },
+            { 85, typeof(DeleteAllFiles) }
         };
 
         /// <summary>
@@ -356,6 +361,11 @@ namespace AllenNeuralDynamics.Quac
     /// <seealso cref="TrapezoidSettings1"/>
     /// <seealso cref="TrapezoidSettings2"/>
     /// <seealso cref="TrapezoidSettings3"/>
+    /// <seealso cref="SelectFile"/>
+    /// <seealso cref="FileHash"/>
+    /// <seealso cref="StoredFiles"/>
+    /// <seealso cref="DeleteFile"/>
+    /// <seealso cref="DeleteAllFiles"/>
     [XmlInclude(typeof(DOPortState))]
     [XmlInclude(typeof(DOPortSet))]
     [XmlInclude(typeof(DOPortClear))]
@@ -404,6 +414,11 @@ namespace AllenNeuralDynamics.Quac
     [XmlInclude(typeof(TrapezoidSettings1))]
     [XmlInclude(typeof(TrapezoidSettings2))]
     [XmlInclude(typeof(TrapezoidSettings3))]
+    [XmlInclude(typeof(SelectFile))]
+    [XmlInclude(typeof(FileHash))]
+    [XmlInclude(typeof(StoredFiles))]
+    [XmlInclude(typeof(DeleteFile))]
+    [XmlInclude(typeof(DeleteAllFiles))]
     [Description("Filters register-specific messages reported by the Quac device.")]
     public class FilterRegister : FilterRegisterBuilder, INamedElement
     {
@@ -473,6 +488,11 @@ namespace AllenNeuralDynamics.Quac
     /// <seealso cref="TrapezoidSettings1"/>
     /// <seealso cref="TrapezoidSettings2"/>
     /// <seealso cref="TrapezoidSettings3"/>
+    /// <seealso cref="SelectFile"/>
+    /// <seealso cref="FileHash"/>
+    /// <seealso cref="StoredFiles"/>
+    /// <seealso cref="DeleteFile"/>
+    /// <seealso cref="DeleteAllFiles"/>
     [XmlInclude(typeof(DOPortState))]
     [XmlInclude(typeof(DOPortSet))]
     [XmlInclude(typeof(DOPortClear))]
@@ -521,6 +541,11 @@ namespace AllenNeuralDynamics.Quac
     [XmlInclude(typeof(TrapezoidSettings1))]
     [XmlInclude(typeof(TrapezoidSettings2))]
     [XmlInclude(typeof(TrapezoidSettings3))]
+    [XmlInclude(typeof(SelectFile))]
+    [XmlInclude(typeof(FileHash))]
+    [XmlInclude(typeof(StoredFiles))]
+    [XmlInclude(typeof(DeleteFile))]
+    [XmlInclude(typeof(DeleteAllFiles))]
     [XmlInclude(typeof(TimestampedDOPortState))]
     [XmlInclude(typeof(TimestampedDOPortSet))]
     [XmlInclude(typeof(TimestampedDOPortClear))]
@@ -569,6 +594,11 @@ namespace AllenNeuralDynamics.Quac
     [XmlInclude(typeof(TimestampedTrapezoidSettings1))]
     [XmlInclude(typeof(TimestampedTrapezoidSettings2))]
     [XmlInclude(typeof(TimestampedTrapezoidSettings3))]
+    [XmlInclude(typeof(TimestampedSelectFile))]
+    [XmlInclude(typeof(TimestampedFileHash))]
+    [XmlInclude(typeof(TimestampedStoredFiles))]
+    [XmlInclude(typeof(TimestampedDeleteFile))]
+    [XmlInclude(typeof(TimestampedDeleteAllFiles))]
     [Description("Filters and selects specific messages reported by the Quac device.")]
     public partial class Parse : ParseBuilder, INamedElement
     {
@@ -635,6 +665,11 @@ namespace AllenNeuralDynamics.Quac
     /// <seealso cref="TrapezoidSettings1"/>
     /// <seealso cref="TrapezoidSettings2"/>
     /// <seealso cref="TrapezoidSettings3"/>
+    /// <seealso cref="SelectFile"/>
+    /// <seealso cref="FileHash"/>
+    /// <seealso cref="StoredFiles"/>
+    /// <seealso cref="DeleteFile"/>
+    /// <seealso cref="DeleteAllFiles"/>
     [XmlInclude(typeof(DOPortState))]
     [XmlInclude(typeof(DOPortSet))]
     [XmlInclude(typeof(DOPortClear))]
@@ -683,6 +718,11 @@ namespace AllenNeuralDynamics.Quac
     [XmlInclude(typeof(TrapezoidSettings1))]
     [XmlInclude(typeof(TrapezoidSettings2))]
     [XmlInclude(typeof(TrapezoidSettings3))]
+    [XmlInclude(typeof(SelectFile))]
+    [XmlInclude(typeof(FileHash))]
+    [XmlInclude(typeof(StoredFiles))]
+    [XmlInclude(typeof(DeleteFile))]
+    [XmlInclude(typeof(DeleteAllFiles))]
     [Description("Formats a sequence of values as specific Quac register messages.")]
     public partial class Format : FormatBuilder, INamedElement
     {
@@ -2170,9 +2210,9 @@ namespace AllenNeuralDynamics.Quac
     }
 
     /// <summary>
-    /// Represents a register that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
+    /// Represents a register that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
     /// </summary>
-    [Description("Reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
+    [Description("Reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
     public partial class DacSchedulerError
     {
         /// <summary>
@@ -3044,10 +3084,8 @@ namespace AllenNeuralDynamics.Quac
 
     /// <summary>
     /// Represents a register that digital Output 0's pin function assignment.
-.
     /// </summary>
-    [Description("Digital Output 0's pin function assignment.
-")]
+    [Description("Digital Output 0's pin function assignment.")]
     public partial class DO0PinMode
     {
         /// <summary>
@@ -3143,10 +3181,8 @@ namespace AllenNeuralDynamics.Quac
 
     /// <summary>
     /// Represents a register that digital Output 1's pin function assignment.
-.
     /// </summary>
-    [Description("Digital Output 1's pin function assignment.
-")]
+    [Description("Digital Output 1's pin function assignment.")]
     public partial class DO1PinMode
     {
         /// <summary>
@@ -3242,10 +3278,8 @@ namespace AllenNeuralDynamics.Quac
 
     /// <summary>
     /// Represents a register that digital Output 2's pin function assignment.
-.
     /// </summary>
-    [Description("Digital Output 2's pin function assignment.
-")]
+    [Description("Digital Output 2's pin function assignment.")]
     public partial class DO2PinMode
     {
         /// <summary>
@@ -3341,10 +3375,8 @@ namespace AllenNeuralDynamics.Quac
 
     /// <summary>
     /// Represents a register that digital Output 3's pin function assignment.
-.
     /// </summary>
-    [Description("Digital Output 3's pin function assignment.
-")]
+    [Description("Digital Output 3's pin function assignment.")]
     public partial class DO3PinMode
     {
         /// <summary>
@@ -5703,6 +5735,486 @@ namespace AllenNeuralDynamics.Quac
     }
 
     /// <summary>
+    /// Represents a register that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.
+    /// </summary>
+    [Description("Selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.")]
+    public partial class SelectFile
+    {
+        /// <summary>
+        /// Represents the address of the <see cref="SelectFile"/> register. This field is constant.
+        /// </summary>
+        public const int Address = 80;
+
+        /// <summary>
+        /// Represents the payload type of the <see cref="SelectFile"/> register. This field is constant.
+        /// </summary>
+        public const PayloadType RegisterType = PayloadType.U8;
+
+        /// <summary>
+        /// Represents the length of the <see cref="SelectFile"/> register. This field is constant.
+        /// </summary>
+        public const int RegisterLength = 1;
+
+        /// <summary>
+        /// Returns the payload data for <see cref="SelectFile"/> register messages.
+        /// </summary>
+        /// <param name="message">A <see cref="HarpMessage"/> object representing the register message.</param>
+        /// <returns>A value representing the message payload.</returns>
+        public static byte GetPayload(HarpMessage message)
+        {
+            return message.GetPayloadByte();
+        }
+
+        /// <summary>
+        /// Returns the timestamped payload data for <see cref="SelectFile"/> register messages.
+        /// </summary>
+        /// <param name="message">A <see cref="HarpMessage"/> object representing the register message.</param>
+        /// <returns>A value representing the timestamped message payload.</returns>
+        public static Timestamped<byte> GetTimestampedPayload(HarpMessage message)
+        {
+            return message.GetTimestampedPayloadByte();
+        }
+
+        /// <summary>
+        /// Returns a Harp message for the <see cref="SelectFile"/> register.
+        /// </summary>
+        /// <param name="messageType">The type of the Harp message.</param>
+        /// <param name="value">The value to be stored in the message payload.</param>
+        /// <returns>
+        /// A <see cref="HarpMessage"/> object for the <see cref="SelectFile"/> register
+        /// with the specified message type and payload.
+        /// </returns>
+        public static HarpMessage FromPayload(MessageType messageType, byte value)
+        {
+            return HarpMessage.FromByte(Address, messageType, value);
+        }
+
+        /// <summary>
+        /// Returns a timestamped Harp message for the <see cref="SelectFile"/>
+        /// register.
+        /// </summary>
+        /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
+        /// <param name="messageType">The type of the Harp message.</param>
+        /// <param name="value">The value to be stored in the message payload.</param>
+        /// <returns>
+        /// A <see cref="HarpMessage"/> object for the <see cref="SelectFile"/> register
+        /// with the specified message type, timestamp, and payload.
+        /// </returns>
+        public static HarpMessage FromPayload(double timestamp, MessageType messageType, byte value)
+        {
+            return HarpMessage.FromByte(Address, timestamp, messageType, value);
+        }
+    }
+
+    /// <summary>
+    /// Provides methods for manipulating timestamped messages from the
+    /// SelectFile register.
+    /// </summary>
+    /// <seealso cref="SelectFile"/>
+    [Description("Filters and selects timestamped messages from the SelectFile register.")]
+    public partial class TimestampedSelectFile
+    {
+        /// <summary>
+        /// Represents the address of the <see cref="SelectFile"/> register. This field is constant.
+        /// </summary>
+        public const int Address = SelectFile.Address;
+
+        /// <summary>
+        /// Returns timestamped payload data for <see cref="SelectFile"/> register messages.
+        /// </summary>
+        /// <param name="message">A <see cref="HarpMessage"/> object representing the register message.</param>
+        /// <returns>A value representing the timestamped message payload.</returns>
+        public static Timestamped<byte> GetPayload(HarpMessage message)
+        {
+            return SelectFile.GetTimestampedPayload(message);
+        }
+    }
+
+    /// <summary>
+    /// Represents a register that returns the 32-byte binary SHA-256 digest of the selected file contents, not the upload frame CRC. Returns a read error if no digest is available.
+    /// </summary>
+    [Description("Returns the 32-byte binary SHA-256 digest of the selected file contents, not the upload frame CRC. Returns a read error if no digest is available.")]
+    public partial class FileHash
+    {
+        /// <summary>
+        /// Represents the address of the <see cref="FileHash"/> register. This field is constant.
+        /// </summary>
+        public const int Address = 81;
+
+        /// <summary>
+        /// Represents the payload type of the <see cref="FileHash"/> register. This field is constant.
+        /// </summary>
+        public const PayloadType RegisterType = PayloadType.U8;
+
+        /// <summary>
+        /// Represents the length of the <see cref="FileHash"/> register. This field is constant.
+        /// </summary>
+        public const int RegisterLength = 32;
+
+        /// <summary>
+        /// Returns the payload data for <see cref="FileHash"/> register messages.
+        /// </summary>
+        /// <param name="message">A <see cref="HarpMessage"/> object representing the register message.</param>
+        /// <returns>A value representing the message payload.</returns>
+        public static byte[] GetPayload(HarpMessage message)
+        {
+            return message.GetPayloadArray<byte>();
+        }
+
+        /// <summary>
+        /// Returns the timestamped payload data for <see cref="FileHash"/> register messages.
+        /// </summary>
+        /// <param name="message">A <see cref="HarpMessage"/> object representing the register message.</param>
+        /// <returns>A value representing the timestamped message payload.</returns>
+        public static Timestamped<byte[]> GetTimestampedPayload(HarpMessage message)
+        {
+            return message.GetTimestampedPayloadArray<byte>();
+        }
+
+        /// <summary>
+        /// Returns a Harp message for the <see cref="FileHash"/> register.
+        /// </summary>
+        /// <param name="messageType">The type of the Harp message.</param>
+        /// <param name="value">The value to be stored in the message payload.</param>
+        /// <returns>
+        /// A <see cref="HarpMessage"/> object for the <see cref="FileHash"/> register
+        /// with the specified message type and payload.
+        /// </returns>
+        public static HarpMessage FromPayload(MessageType messageType, byte[] value)
+        {
+            return HarpMessage.FromByte(Address, messageType, value);
+        }
+
+        /// <summary>
+        /// Returns a timestamped Harp message for the <see cref="FileHash"/>
+        /// register.
+        /// </summary>
+        /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
+        /// <param name="messageType">The type of the Harp message.</param>
+        /// <param name="value">The value to be stored in the message payload.</param>
+        /// <returns>
+        /// A <see cref="HarpMessage"/> object for the <see cref="FileHash"/> register
+        /// with the specified message type, timestamp, and payload.
+        /// </returns>
+        public static HarpMessage FromPayload(double timestamp, MessageType messageType, byte[] value)
+        {
+            return HarpMessage.FromByte(Address, timestamp, messageType, value);
+        }
+    }
+
+    /// <summary>
+    /// Provides methods for manipulating timestamped messages from the
+    /// FileHash register.
+    /// </summary>
+    /// <seealso cref="FileHash"/>
+    [Description("Filters and selects timestamped messages from the FileHash register.")]
+    public partial class TimestampedFileHash
+    {
+        /// <summary>
+        /// Represents the address of the <see cref="FileHash"/> register. This field is constant.
+        /// </summary>
+        public const int Address = FileHash.Address;
+
+        /// <summary>
+        /// Returns timestamped payload data for <see cref="FileHash"/> register messages.
+        /// </summary>
+        /// <param name="message">A <see cref="HarpMessage"/> object representing the register message.</param>
+        /// <returns>A value representing the timestamped message payload.</returns>
+        public static Timestamped<byte[]> GetPayload(HarpMessage message)
+        {
+            return FileHash.GetTimestampedPayload(message);
+        }
+    }
+
+    /// <summary>
+    /// Represents a register that bitmap of the file IDs stored on the SD card. Bit (ID % 8) of byte (ID / 8) is set if the data file for that ID exists. Returns a read error while SD-backed playback is active or if the card cannot be read.
+    /// </summary>
+    [Description("Bitmap of the file IDs stored on the SD card. Bit (ID % 8) of byte (ID / 8) is set if the data file for that ID exists. Returns a read error while SD-backed playback is active or if the card cannot be read.")]
+    public partial class StoredFiles
+    {
+        /// <summary>
+        /// Represents the address of the <see cref="StoredFiles"/> register. This field is constant.
+        /// </summary>
+        public const int Address = 82;
+
+        /// <summary>
+        /// Represents the payload type of the <see cref="StoredFiles"/> register. This field is constant.
+        /// </summary>
+        public const PayloadType RegisterType = PayloadType.U8;
+
+        /// <summary>
+        /// Represents the length of the <see cref="StoredFiles"/> register. This field is constant.
+        /// </summary>
+        public const int RegisterLength = 32;
+
+        /// <summary>
+        /// Returns the payload data for <see cref="StoredFiles"/> register messages.
+        /// </summary>
+        /// <param name="message">A <see cref="HarpMessage"/> object representing the register message.</param>
+        /// <returns>A value representing the message payload.</returns>
+        public static byte[] GetPayload(HarpMessage message)
+        {
+            return message.GetPayloadArray<byte>();
+        }
+
+        /// <summary>
+        /// Returns the timestamped payload data for <see cref="StoredFiles"/> register messages.
+        /// </summary>
+        /// <param name="message">A <see cref="HarpMessage"/> object representing the register message.</param>
+        /// <returns>A value representing the timestamped message payload.</returns>
+        public static Timestamped<byte[]> GetTimestampedPayload(HarpMessage message)
+        {
+            return message.GetTimestampedPayloadArray<byte>();
+        }
+
+        /// <summary>
+        /// Returns a Harp message for the <see cref="StoredFiles"/> register.
+        /// </summary>
+        /// <param name="messageType">The type of the Harp message.</param>
+        /// <param name="value">The value to be stored in the message payload.</param>
+        /// <returns>
+        /// A <see cref="HarpMessage"/> object for the <see cref="StoredFiles"/> register
+        /// with the specified message type and payload.
+        /// </returns>
+        public static HarpMessage FromPayload(MessageType messageType, byte[] value)
+        {
+            return HarpMessage.FromByte(Address, messageType, value);
+        }
+
+        /// <summary>
+        /// Returns a timestamped Harp message for the <see cref="StoredFiles"/>
+        /// register.
+        /// </summary>
+        /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
+        /// <param name="messageType">The type of the Harp message.</param>
+        /// <param name="value">The value to be stored in the message payload.</param>
+        /// <returns>
+        /// A <see cref="HarpMessage"/> object for the <see cref="StoredFiles"/> register
+        /// with the specified message type, timestamp, and payload.
+        /// </returns>
+        public static HarpMessage FromPayload(double timestamp, MessageType messageType, byte[] value)
+        {
+            return HarpMessage.FromByte(Address, timestamp, messageType, value);
+        }
+    }
+
+    /// <summary>
+    /// Provides methods for manipulating timestamped messages from the
+    /// StoredFiles register.
+    /// </summary>
+    /// <seealso cref="StoredFiles"/>
+    [Description("Filters and selects timestamped messages from the StoredFiles register.")]
+    public partial class TimestampedStoredFiles
+    {
+        /// <summary>
+        /// Represents the address of the <see cref="StoredFiles"/> register. This field is constant.
+        /// </summary>
+        public const int Address = StoredFiles.Address;
+
+        /// <summary>
+        /// Returns timestamped payload data for <see cref="StoredFiles"/> register messages.
+        /// </summary>
+        /// <param name="message">A <see cref="HarpMessage"/> object representing the register message.</param>
+        /// <returns>A value representing the timestamped message payload.</returns>
+        public static Timestamped<byte[]> GetPayload(HarpMessage message)
+        {
+            return StoredFiles.GetTimestampedPayload(message);
+        }
+    }
+
+    /// <summary>
+    /// Represents a register that write a file ID (0-255) while SD-backed playback is idle to delete that file and its digest. Deleting an ID with no stored file succeeds.
+    /// </summary>
+    [Description("Write a file ID (0-255) while SD-backed playback is idle to delete that file and its digest. Deleting an ID with no stored file succeeds.")]
+    public partial class DeleteFile
+    {
+        /// <summary>
+        /// Represents the address of the <see cref="DeleteFile"/> register. This field is constant.
+        /// </summary>
+        public const int Address = 84;
+
+        /// <summary>
+        /// Represents the payload type of the <see cref="DeleteFile"/> register. This field is constant.
+        /// </summary>
+        public const PayloadType RegisterType = PayloadType.U8;
+
+        /// <summary>
+        /// Represents the length of the <see cref="DeleteFile"/> register. This field is constant.
+        /// </summary>
+        public const int RegisterLength = 1;
+
+        /// <summary>
+        /// Returns the payload data for <see cref="DeleteFile"/> register messages.
+        /// </summary>
+        /// <param name="message">A <see cref="HarpMessage"/> object representing the register message.</param>
+        /// <returns>A value representing the message payload.</returns>
+        public static byte GetPayload(HarpMessage message)
+        {
+            return message.GetPayloadByte();
+        }
+
+        /// <summary>
+        /// Returns the timestamped payload data for <see cref="DeleteFile"/> register messages.
+        /// </summary>
+        /// <param name="message">A <see cref="HarpMessage"/> object representing the register message.</param>
+        /// <returns>A value representing the timestamped message payload.</returns>
+        public static Timestamped<byte> GetTimestampedPayload(HarpMessage message)
+        {
+            return message.GetTimestampedPayloadByte();
+        }
+
+        /// <summary>
+        /// Returns a Harp message for the <see cref="DeleteFile"/> register.
+        /// </summary>
+        /// <param name="messageType">The type of the Harp message.</param>
+        /// <param name="value">The value to be stored in the message payload.</param>
+        /// <returns>
+        /// A <see cref="HarpMessage"/> object for the <see cref="DeleteFile"/> register
+        /// with the specified message type and payload.
+        /// </returns>
+        public static HarpMessage FromPayload(MessageType messageType, byte value)
+        {
+            return HarpMessage.FromByte(Address, messageType, value);
+        }
+
+        /// <summary>
+        /// Returns a timestamped Harp message for the <see cref="DeleteFile"/>
+        /// register.
+        /// </summary>
+        /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
+        /// <param name="messageType">The type of the Harp message.</param>
+        /// <param name="value">The value to be stored in the message payload.</param>
+        /// <returns>
+        /// A <see cref="HarpMessage"/> object for the <see cref="DeleteFile"/> register
+        /// with the specified message type, timestamp, and payload.
+        /// </returns>
+        public static HarpMessage FromPayload(double timestamp, MessageType messageType, byte value)
+        {
+            return HarpMessage.FromByte(Address, timestamp, messageType, value);
+        }
+    }
+
+    /// <summary>
+    /// Provides methods for manipulating timestamped messages from the
+    /// DeleteFile register.
+    /// </summary>
+    /// <seealso cref="DeleteFile"/>
+    [Description("Filters and selects timestamped messages from the DeleteFile register.")]
+    public partial class TimestampedDeleteFile
+    {
+        /// <summary>
+        /// Represents the address of the <see cref="DeleteFile"/> register. This field is constant.
+        /// </summary>
+        public const int Address = DeleteFile.Address;
+
+        /// <summary>
+        /// Returns timestamped payload data for <see cref="DeleteFile"/> register messages.
+        /// </summary>
+        /// <param name="message">A <see cref="HarpMessage"/> object representing the register message.</param>
+        /// <returns>A value representing the timestamped message payload.</returns>
+        public static Timestamped<byte> GetPayload(HarpMessage message)
+        {
+            return DeleteFile.GetTimestampedPayload(message);
+        }
+    }
+
+    /// <summary>
+    /// Represents a register that write 1 while the DACs are idle to delete managed waveform files and digest files. Does not delete unrelated SD card contents.
+    /// </summary>
+    [Description("Write 1 while the DACs are idle to delete managed waveform files and digest files. Does not delete unrelated SD card contents.")]
+    public partial class DeleteAllFiles
+    {
+        /// <summary>
+        /// Represents the address of the <see cref="DeleteAllFiles"/> register. This field is constant.
+        /// </summary>
+        public const int Address = 85;
+
+        /// <summary>
+        /// Represents the payload type of the <see cref="DeleteAllFiles"/> register. This field is constant.
+        /// </summary>
+        public const PayloadType RegisterType = PayloadType.U8;
+
+        /// <summary>
+        /// Represents the length of the <see cref="DeleteAllFiles"/> register. This field is constant.
+        /// </summary>
+        public const int RegisterLength = 1;
+
+        /// <summary>
+        /// Returns the payload data for <see cref="DeleteAllFiles"/> register messages.
+        /// </summary>
+        /// <param name="message">A <see cref="HarpMessage"/> object representing the register message.</param>
+        /// <returns>A value representing the message payload.</returns>
+        public static byte GetPayload(HarpMessage message)
+        {
+            return message.GetPayloadByte();
+        }
+
+        /// <summary>
+        /// Returns the timestamped payload data for <see cref="DeleteAllFiles"/> register messages.
+        /// </summary>
+        /// <param name="message">A <see cref="HarpMessage"/> object representing the register message.</param>
+        /// <returns>A value representing the timestamped message payload.</returns>
+        public static Timestamped<byte> GetTimestampedPayload(HarpMessage message)
+        {
+            return message.GetTimestampedPayloadByte();
+        }
+
+        /// <summary>
+        /// Returns a Harp message for the <see cref="DeleteAllFiles"/> register.
+        /// </summary>
+        /// <param name="messageType">The type of the Harp message.</param>
+        /// <param name="value">The value to be stored in the message payload.</param>
+        /// <returns>
+        /// A <see cref="HarpMessage"/> object for the <see cref="DeleteAllFiles"/> register
+        /// with the specified message type and payload.
+        /// </returns>
+        public static HarpMessage FromPayload(MessageType messageType, byte value)
+        {
+            return HarpMessage.FromByte(Address, messageType, value);
+        }
+
+        /// <summary>
+        /// Returns a timestamped Harp message for the <see cref="DeleteAllFiles"/>
+        /// register.
+        /// </summary>
+        /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
+        /// <param name="messageType">The type of the Harp message.</param>
+        /// <param name="value">The value to be stored in the message payload.</param>
+        /// <returns>
+        /// A <see cref="HarpMessage"/> object for the <see cref="DeleteAllFiles"/> register
+        /// with the specified message type, timestamp, and payload.
+        /// </returns>
+        public static HarpMessage FromPayload(double timestamp, MessageType messageType, byte value)
+        {
+            return HarpMessage.FromByte(Address, timestamp, messageType, value);
+        }
+    }
+
+    /// <summary>
+    /// Provides methods for manipulating timestamped messages from the
+    /// DeleteAllFiles register.
+    /// </summary>
+    /// <seealso cref="DeleteAllFiles"/>
+    [Description("Filters and selects timestamped messages from the DeleteAllFiles register.")]
+    public partial class TimestampedDeleteAllFiles
+    {
+        /// <summary>
+        /// Represents the address of the <see cref="DeleteAllFiles"/> register. This field is constant.
+        /// </summary>
+        public const int Address = DeleteAllFiles.Address;
+
+        /// <summary>
+        /// Returns timestamped payload data for <see cref="DeleteAllFiles"/> register messages.
+        /// </summary>
+        /// <param name="message">A <see cref="HarpMessage"/> object representing the register message.</param>
+        /// <returns>A value representing the timestamped message payload.</returns>
+        public static Timestamped<byte> GetPayload(HarpMessage message)
+        {
+            return DeleteAllFiles.GetTimestampedPayload(message);
+        }
+    }
+
+    /// <summary>
     /// Represents an operator which creates standard message payloads for the
     /// Quac device.
     /// </summary>
@@ -5754,6 +6266,11 @@ namespace AllenNeuralDynamics.Quac
     /// <seealso cref="CreateTrapezoidSettings1Payload"/>
     /// <seealso cref="CreateTrapezoidSettings2Payload"/>
     /// <seealso cref="CreateTrapezoidSettings3Payload"/>
+    /// <seealso cref="CreateSelectFilePayload"/>
+    /// <seealso cref="CreateFileHashPayload"/>
+    /// <seealso cref="CreateStoredFilesPayload"/>
+    /// <seealso cref="CreateDeleteFilePayload"/>
+    /// <seealso cref="CreateDeleteAllFilesPayload"/>
     [XmlInclude(typeof(CreateDOPortStatePayload))]
     [XmlInclude(typeof(CreateDOPortSetPayload))]
     [XmlInclude(typeof(CreateDOPortClearPayload))]
@@ -5802,6 +6319,11 @@ namespace AllenNeuralDynamics.Quac
     [XmlInclude(typeof(CreateTrapezoidSettings1Payload))]
     [XmlInclude(typeof(CreateTrapezoidSettings2Payload))]
     [XmlInclude(typeof(CreateTrapezoidSettings3Payload))]
+    [XmlInclude(typeof(CreateSelectFilePayload))]
+    [XmlInclude(typeof(CreateFileHashPayload))]
+    [XmlInclude(typeof(CreateStoredFilesPayload))]
+    [XmlInclude(typeof(CreateDeleteFilePayload))]
+    [XmlInclude(typeof(CreateDeleteAllFilesPayload))]
     [XmlInclude(typeof(CreateTimestampedDOPortStatePayload))]
     [XmlInclude(typeof(CreateTimestampedDOPortSetPayload))]
     [XmlInclude(typeof(CreateTimestampedDOPortClearPayload))]
@@ -5850,6 +6372,11 @@ namespace AllenNeuralDynamics.Quac
     [XmlInclude(typeof(CreateTimestampedTrapezoidSettings1Payload))]
     [XmlInclude(typeof(CreateTimestampedTrapezoidSettings2Payload))]
     [XmlInclude(typeof(CreateTimestampedTrapezoidSettings3Payload))]
+    [XmlInclude(typeof(CreateTimestampedSelectFilePayload))]
+    [XmlInclude(typeof(CreateTimestampedFileHashPayload))]
+    [XmlInclude(typeof(CreateTimestampedStoredFilesPayload))]
+    [XmlInclude(typeof(CreateTimestampedDeleteFilePayload))]
+    [XmlInclude(typeof(CreateTimestampedDeleteAllFilesPayload))]
     [Description("Creates standard message payloads for the Quac device.")]
     public partial class CreateMessage : CreateMessageBuilder, INamedElement
     {
@@ -6707,16 +7234,16 @@ namespace AllenNeuralDynamics.Quac
 
     /// <summary>
     /// Represents an operator that creates a message payload
-    /// that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
+    /// that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
     /// </summary>
     [DisplayName("DacSchedulerErrorPayload")]
-    [Description("Creates a message payload that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
+    [Description("Creates a message payload that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
     public partial class CreateDacSchedulerErrorPayload
     {
         /// <summary>
-        /// Gets or sets the value that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
+        /// Gets or sets the value that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
         /// </summary>
-        [Description("The value that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
+        [Description("The value that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
         public AnalogOutputs DacSchedulerError { get; set; }
 
         /// <summary>
@@ -6729,7 +7256,7 @@ namespace AllenNeuralDynamics.Quac
         }
 
         /// <summary>
-        /// Creates a message that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
+        /// Creates a message that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
         /// </summary>
         /// <param name="messageType">Specifies the type of the created message.</param>
         /// <returns>A new message for the DacSchedulerError register.</returns>
@@ -6741,14 +7268,14 @@ namespace AllenNeuralDynamics.Quac
 
     /// <summary>
     /// Represents an operator that creates a timestamped message payload
-    /// that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
+    /// that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
     /// </summary>
     [DisplayName("TimestampedDacSchedulerErrorPayload")]
-    [Description("Creates a timestamped message payload that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
+    [Description("Creates a timestamped message payload that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.")]
     public partial class CreateTimestampedDacSchedulerErrorPayload : CreateDacSchedulerErrorPayload
     {
         /// <summary>
-        /// Creates a timestamped message that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
+        /// Creates a timestamped message that reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing.
         /// </summary>
         /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
         /// <param name="messageType">Specifies the type of the created message.</param>
@@ -7194,19 +7721,15 @@ namespace AllenNeuralDynamics.Quac
     /// <summary>
     /// Represents an operator that creates a message payload
     /// that digital Output 0's pin function assignment.
-.
     /// </summary>
     [DisplayName("DO0PinModePayload")]
-    [Description("Creates a message payload that digital Output 0's pin function assignment.
-.")]
+    [Description("Creates a message payload that digital Output 0's pin function assignment.")]
     public partial class CreateDO0PinModePayload
     {
         /// <summary>
         /// Gets or sets the value that digital Output 0's pin function assignment.
-.
         /// </summary>
-        [Description("The value that digital Output 0's pin function assignment.
-.")]
+        [Description("The value that digital Output 0's pin function assignment.")]
         public DOPinMode DO0PinMode { get; set; } = 0;
 
         /// <summary>
@@ -7220,7 +7743,6 @@ namespace AllenNeuralDynamics.Quac
 
         /// <summary>
         /// Creates a message that digital Output 0's pin function assignment.
-.
         /// </summary>
         /// <param name="messageType">Specifies the type of the created message.</param>
         /// <returns>A new message for the DO0PinMode register.</returns>
@@ -7233,16 +7755,13 @@ namespace AllenNeuralDynamics.Quac
     /// <summary>
     /// Represents an operator that creates a timestamped message payload
     /// that digital Output 0's pin function assignment.
-.
     /// </summary>
     [DisplayName("TimestampedDO0PinModePayload")]
-    [Description("Creates a timestamped message payload that digital Output 0's pin function assignment.
-.")]
+    [Description("Creates a timestamped message payload that digital Output 0's pin function assignment.")]
     public partial class CreateTimestampedDO0PinModePayload : CreateDO0PinModePayload
     {
         /// <summary>
         /// Creates a timestamped message that digital Output 0's pin function assignment.
-.
         /// </summary>
         /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
         /// <param name="messageType">Specifies the type of the created message.</param>
@@ -7256,19 +7775,15 @@ namespace AllenNeuralDynamics.Quac
     /// <summary>
     /// Represents an operator that creates a message payload
     /// that digital Output 1's pin function assignment.
-.
     /// </summary>
     [DisplayName("DO1PinModePayload")]
-    [Description("Creates a message payload that digital Output 1's pin function assignment.
-.")]
+    [Description("Creates a message payload that digital Output 1's pin function assignment.")]
     public partial class CreateDO1PinModePayload
     {
         /// <summary>
         /// Gets or sets the value that digital Output 1's pin function assignment.
-.
         /// </summary>
-        [Description("The value that digital Output 1's pin function assignment.
-.")]
+        [Description("The value that digital Output 1's pin function assignment.")]
         public DOPinMode DO1PinMode { get; set; } = 0;
 
         /// <summary>
@@ -7282,7 +7797,6 @@ namespace AllenNeuralDynamics.Quac
 
         /// <summary>
         /// Creates a message that digital Output 1's pin function assignment.
-.
         /// </summary>
         /// <param name="messageType">Specifies the type of the created message.</param>
         /// <returns>A new message for the DO1PinMode register.</returns>
@@ -7295,16 +7809,13 @@ namespace AllenNeuralDynamics.Quac
     /// <summary>
     /// Represents an operator that creates a timestamped message payload
     /// that digital Output 1's pin function assignment.
-.
     /// </summary>
     [DisplayName("TimestampedDO1PinModePayload")]
-    [Description("Creates a timestamped message payload that digital Output 1's pin function assignment.
-.")]
+    [Description("Creates a timestamped message payload that digital Output 1's pin function assignment.")]
     public partial class CreateTimestampedDO1PinModePayload : CreateDO1PinModePayload
     {
         /// <summary>
         /// Creates a timestamped message that digital Output 1's pin function assignment.
-.
         /// </summary>
         /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
         /// <param name="messageType">Specifies the type of the created message.</param>
@@ -7318,19 +7829,15 @@ namespace AllenNeuralDynamics.Quac
     /// <summary>
     /// Represents an operator that creates a message payload
     /// that digital Output 2's pin function assignment.
-.
     /// </summary>
     [DisplayName("DO2PinModePayload")]
-    [Description("Creates a message payload that digital Output 2's pin function assignment.
-.")]
+    [Description("Creates a message payload that digital Output 2's pin function assignment.")]
     public partial class CreateDO2PinModePayload
     {
         /// <summary>
         /// Gets or sets the value that digital Output 2's pin function assignment.
-.
         /// </summary>
-        [Description("The value that digital Output 2's pin function assignment.
-.")]
+        [Description("The value that digital Output 2's pin function assignment.")]
         public DOPinMode DO2PinMode { get; set; } = 0;
 
         /// <summary>
@@ -7344,7 +7851,6 @@ namespace AllenNeuralDynamics.Quac
 
         /// <summary>
         /// Creates a message that digital Output 2's pin function assignment.
-.
         /// </summary>
         /// <param name="messageType">Specifies the type of the created message.</param>
         /// <returns>A new message for the DO2PinMode register.</returns>
@@ -7357,16 +7863,13 @@ namespace AllenNeuralDynamics.Quac
     /// <summary>
     /// Represents an operator that creates a timestamped message payload
     /// that digital Output 2's pin function assignment.
-.
     /// </summary>
     [DisplayName("TimestampedDO2PinModePayload")]
-    [Description("Creates a timestamped message payload that digital Output 2's pin function assignment.
-.")]
+    [Description("Creates a timestamped message payload that digital Output 2's pin function assignment.")]
     public partial class CreateTimestampedDO2PinModePayload : CreateDO2PinModePayload
     {
         /// <summary>
         /// Creates a timestamped message that digital Output 2's pin function assignment.
-.
         /// </summary>
         /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
         /// <param name="messageType">Specifies the type of the created message.</param>
@@ -7380,19 +7883,15 @@ namespace AllenNeuralDynamics.Quac
     /// <summary>
     /// Represents an operator that creates a message payload
     /// that digital Output 3's pin function assignment.
-.
     /// </summary>
     [DisplayName("DO3PinModePayload")]
-    [Description("Creates a message payload that digital Output 3's pin function assignment.
-.")]
+    [Description("Creates a message payload that digital Output 3's pin function assignment.")]
     public partial class CreateDO3PinModePayload
     {
         /// <summary>
         /// Gets or sets the value that digital Output 3's pin function assignment.
-.
         /// </summary>
-        [Description("The value that digital Output 3's pin function assignment.
-.")]
+        [Description("The value that digital Output 3's pin function assignment.")]
         public DOPinMode DO3PinMode { get; set; } = 0;
 
         /// <summary>
@@ -7406,7 +7905,6 @@ namespace AllenNeuralDynamics.Quac
 
         /// <summary>
         /// Creates a message that digital Output 3's pin function assignment.
-.
         /// </summary>
         /// <param name="messageType">Specifies the type of the created message.</param>
         /// <returns>A new message for the DO3PinMode register.</returns>
@@ -7419,16 +7917,13 @@ namespace AllenNeuralDynamics.Quac
     /// <summary>
     /// Represents an operator that creates a timestamped message payload
     /// that digital Output 3's pin function assignment.
-.
     /// </summary>
     [DisplayName("TimestampedDO3PinModePayload")]
-    [Description("Creates a timestamped message payload that digital Output 3's pin function assignment.
-.")]
+    [Description("Creates a timestamped message payload that digital Output 3's pin function assignment.")]
     public partial class CreateTimestampedDO3PinModePayload : CreateDO3PinModePayload
     {
         /// <summary>
         /// Creates a timestamped message that digital Output 3's pin function assignment.
-.
         /// </summary>
         /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
         /// <param name="messageType">Specifies the type of the created message.</param>
@@ -7898,9 +8393,9 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency { get; set; } = 500000;
 
         /// <summary>
-        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card.
+        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
-        [Description("Specifies the null-terminated path of the waveform file on the SD card.")]
+        [Description("Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.")]
         public string Path { get; set; } = string.Empty;
 
         /// <summary>
@@ -7975,9 +8470,9 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency { get; set; } = 500000;
 
         /// <summary>
-        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card.
+        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
-        [Description("Specifies the null-terminated path of the waveform file on the SD card.")]
+        [Description("Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.")]
         public string Path { get; set; } = string.Empty;
 
         /// <summary>
@@ -8052,9 +8547,9 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency { get; set; } = 500000;
 
         /// <summary>
-        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card.
+        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
-        [Description("Specifies the null-terminated path of the waveform file on the SD card.")]
+        [Description("Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.")]
         public string Path { get; set; } = string.Empty;
 
         /// <summary>
@@ -8129,9 +8624,9 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency { get; set; } = 500000;
 
         /// <summary>
-        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card.
+        /// Gets or sets a value that specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
-        [Description("Specifies the null-terminated path of the waveform file on the SD card.")]
+        [Description("Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.")]
         public string Path { get; set; } = string.Empty;
 
         /// <summary>
@@ -9080,6 +9575,276 @@ namespace AllenNeuralDynamics.Quac
     }
 
     /// <summary>
+    /// Represents an operator that creates a message payload
+    /// that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.
+    /// </summary>
+    [DisplayName("SelectFilePayload")]
+    [Description("Creates a message payload that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.")]
+    public partial class CreateSelectFilePayload
+    {
+        /// <summary>
+        /// Gets or sets the value that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.
+        /// </summary>
+        [Description("The value that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.")]
+        public byte SelectFile { get; set; }
+
+        /// <summary>
+        /// Creates a message payload for the SelectFile register.
+        /// </summary>
+        /// <returns>The created message payload value.</returns>
+        public byte GetPayload()
+        {
+            return SelectFile;
+        }
+
+        /// <summary>
+        /// Creates a message that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.
+        /// </summary>
+        /// <param name="messageType">Specifies the type of the created message.</param>
+        /// <returns>A new message for the SelectFile register.</returns>
+        public HarpMessage GetMessage(MessageType messageType)
+        {
+            return AllenNeuralDynamics.Quac.SelectFile.FromPayload(messageType, GetPayload());
+        }
+    }
+
+    /// <summary>
+    /// Represents an operator that creates a timestamped message payload
+    /// that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.
+    /// </summary>
+    [DisplayName("TimestampedSelectFilePayload")]
+    [Description("Creates a timestamped message payload that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.")]
+    public partial class CreateTimestampedSelectFilePayload : CreateSelectFilePayload
+    {
+        /// <summary>
+        /// Creates a timestamped message that selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback.
+        /// </summary>
+        /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
+        /// <param name="messageType">Specifies the type of the created message.</param>
+        /// <returns>A new timestamped message for the SelectFile register.</returns>
+        public HarpMessage GetMessage(double timestamp, MessageType messageType)
+        {
+            return AllenNeuralDynamics.Quac.SelectFile.FromPayload(timestamp, messageType, GetPayload());
+        }
+    }
+
+    /// <summary>
+    /// Represents an operator that creates a message payload
+    /// that returns the 32-byte binary SHA-256 digest of the selected file contents, not the upload frame CRC. Returns a read error if no digest is available.
+    /// </summary>
+    [DisplayName("FileHashPayload")]
+    [Description("Creates a message payload that returns the 32-byte binary SHA-256 digest of the selected file contents, not the upload frame CRC. Returns a read error if no digest is available.")]
+    public partial class CreateFileHashPayload
+    {
+        /// <summary>
+        /// Gets or sets the value that returns the 32-byte binary SHA-256 digest of the selected file contents, not the upload frame CRC. Returns a read error if no digest is available.
+        /// </summary>
+        [Description("The value that returns the 32-byte binary SHA-256 digest of the selected file contents, not the upload frame CRC. Returns a read error if no digest is available.")]
+        public byte[] FileHash { get; set; } = new byte[32];
+
+        /// <summary>
+        /// Creates a message payload for the FileHash register.
+        /// </summary>
+        /// <returns>The created message payload value.</returns>
+        public byte[] GetPayload()
+        {
+            return FileHash;
+        }
+
+        /// <summary>
+        /// Creates a message that returns the 32-byte binary SHA-256 digest of the selected file contents, not the upload frame CRC. Returns a read error if no digest is available.
+        /// </summary>
+        /// <param name="messageType">Specifies the type of the created message.</param>
+        /// <returns>A new message for the FileHash register.</returns>
+        public HarpMessage GetMessage(MessageType messageType)
+        {
+            return AllenNeuralDynamics.Quac.FileHash.FromPayload(messageType, GetPayload());
+        }
+    }
+
+    /// <summary>
+    /// Represents an operator that creates a timestamped message payload
+    /// that returns the 32-byte binary SHA-256 digest of the selected file contents, not the upload frame CRC. Returns a read error if no digest is available.
+    /// </summary>
+    [DisplayName("TimestampedFileHashPayload")]
+    [Description("Creates a timestamped message payload that returns the 32-byte binary SHA-256 digest of the selected file contents, not the upload frame CRC. Returns a read error if no digest is available.")]
+    public partial class CreateTimestampedFileHashPayload : CreateFileHashPayload
+    {
+        /// <summary>
+        /// Creates a timestamped message that returns the 32-byte binary SHA-256 digest of the selected file contents, not the upload frame CRC. Returns a read error if no digest is available.
+        /// </summary>
+        /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
+        /// <param name="messageType">Specifies the type of the created message.</param>
+        /// <returns>A new timestamped message for the FileHash register.</returns>
+        public HarpMessage GetMessage(double timestamp, MessageType messageType)
+        {
+            return AllenNeuralDynamics.Quac.FileHash.FromPayload(timestamp, messageType, GetPayload());
+        }
+    }
+
+    /// <summary>
+    /// Represents an operator that creates a message payload
+    /// that bitmap of the file IDs stored on the SD card. Bit (ID % 8) of byte (ID / 8) is set if the data file for that ID exists. Returns a read error while SD-backed playback is active or if the card cannot be read.
+    /// </summary>
+    [DisplayName("StoredFilesPayload")]
+    [Description("Creates a message payload that bitmap of the file IDs stored on the SD card. Bit (ID % 8) of byte (ID / 8) is set if the data file for that ID exists. Returns a read error while SD-backed playback is active or if the card cannot be read.")]
+    public partial class CreateStoredFilesPayload
+    {
+        /// <summary>
+        /// Gets or sets the value that bitmap of the file IDs stored on the SD card. Bit (ID % 8) of byte (ID / 8) is set if the data file for that ID exists. Returns a read error while SD-backed playback is active or if the card cannot be read.
+        /// </summary>
+        [Description("The value that bitmap of the file IDs stored on the SD card. Bit (ID % 8) of byte (ID / 8) is set if the data file for that ID exists. Returns a read error while SD-backed playback is active or if the card cannot be read.")]
+        public byte[] StoredFiles { get; set; } = new byte[32];
+
+        /// <summary>
+        /// Creates a message payload for the StoredFiles register.
+        /// </summary>
+        /// <returns>The created message payload value.</returns>
+        public byte[] GetPayload()
+        {
+            return StoredFiles;
+        }
+
+        /// <summary>
+        /// Creates a message that bitmap of the file IDs stored on the SD card. Bit (ID % 8) of byte (ID / 8) is set if the data file for that ID exists. Returns a read error while SD-backed playback is active or if the card cannot be read.
+        /// </summary>
+        /// <param name="messageType">Specifies the type of the created message.</param>
+        /// <returns>A new message for the StoredFiles register.</returns>
+        public HarpMessage GetMessage(MessageType messageType)
+        {
+            return AllenNeuralDynamics.Quac.StoredFiles.FromPayload(messageType, GetPayload());
+        }
+    }
+
+    /// <summary>
+    /// Represents an operator that creates a timestamped message payload
+    /// that bitmap of the file IDs stored on the SD card. Bit (ID % 8) of byte (ID / 8) is set if the data file for that ID exists. Returns a read error while SD-backed playback is active or if the card cannot be read.
+    /// </summary>
+    [DisplayName("TimestampedStoredFilesPayload")]
+    [Description("Creates a timestamped message payload that bitmap of the file IDs stored on the SD card. Bit (ID % 8) of byte (ID / 8) is set if the data file for that ID exists. Returns a read error while SD-backed playback is active or if the card cannot be read.")]
+    public partial class CreateTimestampedStoredFilesPayload : CreateStoredFilesPayload
+    {
+        /// <summary>
+        /// Creates a timestamped message that bitmap of the file IDs stored on the SD card. Bit (ID % 8) of byte (ID / 8) is set if the data file for that ID exists. Returns a read error while SD-backed playback is active or if the card cannot be read.
+        /// </summary>
+        /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
+        /// <param name="messageType">Specifies the type of the created message.</param>
+        /// <returns>A new timestamped message for the StoredFiles register.</returns>
+        public HarpMessage GetMessage(double timestamp, MessageType messageType)
+        {
+            return AllenNeuralDynamics.Quac.StoredFiles.FromPayload(timestamp, messageType, GetPayload());
+        }
+    }
+
+    /// <summary>
+    /// Represents an operator that creates a message payload
+    /// that write a file ID (0-255) while SD-backed playback is idle to delete that file and its digest. Deleting an ID with no stored file succeeds.
+    /// </summary>
+    [DisplayName("DeleteFilePayload")]
+    [Description("Creates a message payload that write a file ID (0-255) while SD-backed playback is idle to delete that file and its digest. Deleting an ID with no stored file succeeds.")]
+    public partial class CreateDeleteFilePayload
+    {
+        /// <summary>
+        /// Gets or sets the value that write a file ID (0-255) while SD-backed playback is idle to delete that file and its digest. Deleting an ID with no stored file succeeds.
+        /// </summary>
+        [Description("The value that write a file ID (0-255) while SD-backed playback is idle to delete that file and its digest. Deleting an ID with no stored file succeeds.")]
+        public byte DeleteFile { get; set; }
+
+        /// <summary>
+        /// Creates a message payload for the DeleteFile register.
+        /// </summary>
+        /// <returns>The created message payload value.</returns>
+        public byte GetPayload()
+        {
+            return DeleteFile;
+        }
+
+        /// <summary>
+        /// Creates a message that write a file ID (0-255) while SD-backed playback is idle to delete that file and its digest. Deleting an ID with no stored file succeeds.
+        /// </summary>
+        /// <param name="messageType">Specifies the type of the created message.</param>
+        /// <returns>A new message for the DeleteFile register.</returns>
+        public HarpMessage GetMessage(MessageType messageType)
+        {
+            return AllenNeuralDynamics.Quac.DeleteFile.FromPayload(messageType, GetPayload());
+        }
+    }
+
+    /// <summary>
+    /// Represents an operator that creates a timestamped message payload
+    /// that write a file ID (0-255) while SD-backed playback is idle to delete that file and its digest. Deleting an ID with no stored file succeeds.
+    /// </summary>
+    [DisplayName("TimestampedDeleteFilePayload")]
+    [Description("Creates a timestamped message payload that write a file ID (0-255) while SD-backed playback is idle to delete that file and its digest. Deleting an ID with no stored file succeeds.")]
+    public partial class CreateTimestampedDeleteFilePayload : CreateDeleteFilePayload
+    {
+        /// <summary>
+        /// Creates a timestamped message that write a file ID (0-255) while SD-backed playback is idle to delete that file and its digest. Deleting an ID with no stored file succeeds.
+        /// </summary>
+        /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
+        /// <param name="messageType">Specifies the type of the created message.</param>
+        /// <returns>A new timestamped message for the DeleteFile register.</returns>
+        public HarpMessage GetMessage(double timestamp, MessageType messageType)
+        {
+            return AllenNeuralDynamics.Quac.DeleteFile.FromPayload(timestamp, messageType, GetPayload());
+        }
+    }
+
+    /// <summary>
+    /// Represents an operator that creates a message payload
+    /// that write 1 while the DACs are idle to delete managed waveform files and digest files. Does not delete unrelated SD card contents.
+    /// </summary>
+    [DisplayName("DeleteAllFilesPayload")]
+    [Description("Creates a message payload that write 1 while the DACs are idle to delete managed waveform files and digest files. Does not delete unrelated SD card contents.")]
+    public partial class CreateDeleteAllFilesPayload
+    {
+        /// <summary>
+        /// Gets or sets the value that write 1 while the DACs are idle to delete managed waveform files and digest files. Does not delete unrelated SD card contents.
+        /// </summary>
+        [Description("The value that write 1 while the DACs are idle to delete managed waveform files and digest files. Does not delete unrelated SD card contents.")]
+        public byte DeleteAllFiles { get; set; }
+
+        /// <summary>
+        /// Creates a message payload for the DeleteAllFiles register.
+        /// </summary>
+        /// <returns>The created message payload value.</returns>
+        public byte GetPayload()
+        {
+            return DeleteAllFiles;
+        }
+
+        /// <summary>
+        /// Creates a message that write 1 while the DACs are idle to delete managed waveform files and digest files. Does not delete unrelated SD card contents.
+        /// </summary>
+        /// <param name="messageType">Specifies the type of the created message.</param>
+        /// <returns>A new message for the DeleteAllFiles register.</returns>
+        public HarpMessage GetMessage(MessageType messageType)
+        {
+            return AllenNeuralDynamics.Quac.DeleteAllFiles.FromPayload(messageType, GetPayload());
+        }
+    }
+
+    /// <summary>
+    /// Represents an operator that creates a timestamped message payload
+    /// that write 1 while the DACs are idle to delete managed waveform files and digest files. Does not delete unrelated SD card contents.
+    /// </summary>
+    [DisplayName("TimestampedDeleteAllFilesPayload")]
+    [Description("Creates a timestamped message payload that write 1 while the DACs are idle to delete managed waveform files and digest files. Does not delete unrelated SD card contents.")]
+    public partial class CreateTimestampedDeleteAllFilesPayload : CreateDeleteAllFilesPayload
+    {
+        /// <summary>
+        /// Creates a timestamped message that write 1 while the DACs are idle to delete managed waveform files and digest files. Does not delete unrelated SD card contents.
+        /// </summary>
+        /// <param name="timestamp">The timestamp of the message payload, in seconds.</param>
+        /// <param name="messageType">Specifies the type of the created message.</param>
+        /// <returns>A new timestamped message for the DeleteAllFiles register.</returns>
+        public HarpMessage GetMessage(double timestamp, MessageType messageType)
+        {
+            return AllenNeuralDynamics.Quac.DeleteAllFiles.FromPayload(timestamp, messageType, GetPayload());
+        }
+    }
+
+    /// <summary>
     /// Represents the payload of the AOPortState register.
     /// </summary>
     public struct AOPortStatePayload
@@ -9153,7 +9918,7 @@ namespace AllenNeuralDynamics.Quac
         /// <param name="cycles">Specifies how many times the waveform is played, or zero to play it indefinitely.</param>
         /// <param name="duration">Specifies the duration of a single cycle in microseconds, or zero to play the whole waveform.</param>
         /// <param name="updateFrequency">Specifies the sample update rate in hertz.</param>
-        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card.</param>
+        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.</param>
         public FileSettings0Payload(
             uint cycles,
             uint duration,
@@ -9182,7 +9947,7 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency;
 
         /// <summary>
-        /// Specifies the null-terminated path of the waveform file on the SD card.
+        /// Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
         public string Path;
 
@@ -9216,7 +9981,7 @@ namespace AllenNeuralDynamics.Quac
         /// <param name="cycles">Specifies how many times the waveform is played, or zero to play it indefinitely.</param>
         /// <param name="duration">Specifies the duration of a single cycle in microseconds, or zero to play the whole waveform.</param>
         /// <param name="updateFrequency">Specifies the sample update rate in hertz.</param>
-        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card.</param>
+        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.</param>
         public FileSettings1Payload(
             uint cycles,
             uint duration,
@@ -9245,7 +10010,7 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency;
 
         /// <summary>
-        /// Specifies the null-terminated path of the waveform file on the SD card.
+        /// Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
         public string Path;
 
@@ -9279,7 +10044,7 @@ namespace AllenNeuralDynamics.Quac
         /// <param name="cycles">Specifies how many times the waveform is played, or zero to play it indefinitely.</param>
         /// <param name="duration">Specifies the duration of a single cycle in microseconds, or zero to play the whole waveform.</param>
         /// <param name="updateFrequency">Specifies the sample update rate in hertz.</param>
-        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card.</param>
+        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.</param>
         public FileSettings2Payload(
             uint cycles,
             uint duration,
@@ -9308,7 +10073,7 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency;
 
         /// <summary>
-        /// Specifies the null-terminated path of the waveform file on the SD card.
+        /// Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
         public string Path;
 
@@ -9342,7 +10107,7 @@ namespace AllenNeuralDynamics.Quac
         /// <param name="cycles">Specifies how many times the waveform is played, or zero to play it indefinitely.</param>
         /// <param name="duration">Specifies the duration of a single cycle in microseconds, or zero to play the whole waveform.</param>
         /// <param name="updateFrequency">Specifies the sample update rate in hertz.</param>
-        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card.</param>
+        /// <param name="path">Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.</param>
         public FileSettings3Payload(
             uint cycles,
             uint duration,
@@ -9371,7 +10136,7 @@ namespace AllenNeuralDynamics.Quac
         public uint UpdateFrequency;
 
         /// <summary>
-        /// Specifies the null-terminated path of the waveform file on the SD card.
+        /// Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples.
         /// </summary>
         public string Path;
 

@@ -1,4 +1,5 @@
 #include <array>
+#include <cstdio>
 #include <cstring>
 #include "core1_file_player.h"
 #include "dma_double_buffer.h"
@@ -13,7 +14,6 @@
 #include "pio_ltc264x.h"
 #include "pico/multicore.h"
 #ifdef DEBUG
-    #include <cstdio> // for printf
     #include "pico/stdlib.h" // for uart printing
 #endif
 
@@ -73,20 +73,24 @@ int main()
     app.set_synchronizer(&HarpSynchronizer::instance());
     app.set_op_led_fns(set_led, get_led);
 #ifdef DEBUG
-    stdio_uart_init_full(uart0, 921600, UART_TX_PIN, -1); // use uart1 tx only.
+    stdio_uart_init_full(uart0, 921600, DEBUG_UART_TX_PIN, -1);
     printf("Hello, from the quac board!\r\n");
 #endif
     queue_init(&ext_trigger_event_queue, sizeof(ext_trigger_event_t), 32);
     queue_init(&scheduler_error_event_queue, sizeof(scheduler_error_event_t),
                NUM_CHANNELS * NUM_PLAYER_TYPES);
-    // Populate player_ptrs.
+    // Keep file players first so core1 can lock only SD-backed updates.
     size_t index = 0;
     for (auto& file_player: file_players) player_ptrs[index++] = &file_player;
     for (auto& sine_player: sine_players) player_ptrs[index++] = &sine_player;
     for (auto& trapz_player: trapezoid_players) player_ptrs[index++] = &trapz_player;
-    // Mount the file system.
-    FATFS fs;
-    FRESULT fr = f_mount(&fs, "", 1);
+    // FatFs retains a pointer to this mount object for both playback and uploads.
+    static FATFS fs;
+    const FRESULT fr = f_mount(&fs, "", 1);
+    if (fr != FR_OK)
+        std::printf("SD mount failed (%d)\n", fr);
+    // reset_app() can launch core1, so initialize the shared lock first.
+    mutex_init(&sd_playback_mutex);
     // Setup DACs first.
     for (const auto& dac: dacs)
         dac.start();

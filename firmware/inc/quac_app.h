@@ -138,6 +138,12 @@ struct app_regs_t
     //TrapezoidSettings (&sawtooth_settings)[NUM_CHANNELS] = trapezoid_settings;
     //TrapezoidSettings (&triangle_settings)[NUM_CHANNELS] = trapezoid_settings;
 
+    uint8_t select_file; // Selected SD file ID, not a DAC channel index.
+    std::array<uint8_t, 32> file_hash; // Cached binary digest of the selected file.
+    // Bit (id % 8) of byte (id / 8) is set if that file ID is stored.
+    std::array<uint8_t, 32> stored_files;
+    uint8_t delete_file; // Last file ID deleted, for the command's write echo.
+    uint8_t delete_all_files; // Backing byte for the command's write echo.
 };
 #pragma pack(pop)
 
@@ -180,6 +186,9 @@ void write_any_channel_active_player(msg_t& msg);
 
 void select_player(size_t channel, player_t player);
 
+// True if the path is null-terminated and names a file with whole U16 samples.
+bool file_settings_playable(const FileSettings& settings);
+
 
 
 /**
@@ -200,7 +209,19 @@ void write_settings(msg_t& msg)
             HarpCore::send_harp_reply(WRITE_ERROR, msg.header.address);
         return;
     }
+    const SETTINGS old_settings = settings_arr[i];
     HarpCore::copy_msg_payload_to_register(msg);
+    // Reject a file path that cannot be played now and keep the old settings.
+    if constexpr (PLAYER_ENUM == player_t::file)
+    {
+        if (!file_settings_playable(settings_arr[i]))
+        {
+            settings_arr[i] = old_settings;
+            if (!HarpCore::is_muted())
+                HarpCore::send_harp_reply(WRITE_ERROR, msg.header.address);
+            return;
+        }
+    }
     // Re-setup the player if it is active. (i.e: apply_settings() and setup())
     if (player_t(app_regs.active_players[i]) == PLAYER_ENUM)
         select_player(i, PLAYER_ENUM);
@@ -213,9 +234,16 @@ void write_any_file_settings(msg_t& msg);
 void write_any_sine_settings(msg_t& msg);
 void write_any_trapezoid_settings(msg_t& msg);
 
-void read_any_waveform_hash(uint8_t address);
-
-void write_any_waveform_data(msg_t& msg);
+// Gates external DAC starts during access without disabling the GPIO interrupt.
+extern volatile bool sd_maintenance_active;
+void write_select_file(msg_t& msg);
+void read_file_hash(uint8_t address);
+void write_delete_all_files(msg_t& msg);
+void read_stored_files(uint8_t address);
+void write_delete_file(msg_t& msg);
+// Extended WRITE only; the payload streams to FatFs rather than into app_regs.
+void write_upload_file_data(extended_msg_t& msg);
+void reset_sd_upload();
 
 bool player_is_ready(size_t channel, player_t player_type);
 

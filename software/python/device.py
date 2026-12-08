@@ -14,6 +14,8 @@ from harp.protocol import (
     PayloadType,
     RegisterBase,
     RegisterFloat,
+    RegisterU8,
+    RegisterU8Array,
     StringConverter,
     StructPayload,
 )
@@ -121,6 +123,11 @@ __all__ = [
     "TrapezoidSettings1",
     "TrapezoidSettings2",
     "TrapezoidSettings3",
+    "SelectFile",
+    "FileHash",
+    "StoredFiles",
+    "DeleteFile",
+    "DeleteAllFiles",
     "REGISTER_MAP",
 ]
 
@@ -427,7 +434,7 @@ class FileSettings0Payload(StructPayload[np.uint8], length=45):
     """Specifies the sample update rate in hertz."""
 
     path: str = Field(StringConverter(33), offset=12)
-    """Specifies the null-terminated path of the waveform file on the SD card."""
+    """Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples."""
 
 
 class FileSettings1Payload(StructPayload[np.uint8], length=45):
@@ -443,7 +450,7 @@ class FileSettings1Payload(StructPayload[np.uint8], length=45):
     """Specifies the sample update rate in hertz."""
 
     path: str = Field(StringConverter(33), offset=12)
-    """Specifies the null-terminated path of the waveform file on the SD card."""
+    """Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples."""
 
 
 class FileSettings2Payload(StructPayload[np.uint8], length=45):
@@ -459,7 +466,7 @@ class FileSettings2Payload(StructPayload[np.uint8], length=45):
     """Specifies the sample update rate in hertz."""
 
     path: str = Field(StringConverter(33), offset=12)
-    """Specifies the null-terminated path of the waveform file on the SD card."""
+    """Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples."""
 
 
 class FileSettings3Payload(StructPayload[np.uint8], length=45):
@@ -475,7 +482,7 @@ class FileSettings3Payload(StructPayload[np.uint8], length=45):
     """Specifies the sample update rate in hertz."""
 
     path: str = Field(StringConverter(33), offset=12)
-    """Specifies the null-terminated path of the waveform file on the SD card."""
+    """Specifies the null-terminated path of the waveform file on the SD card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if the file does not exist or does not hold whole U16 samples."""
 
 
 class SineSettings0Payload(StructPayload[np.uint8], length=28):
@@ -827,7 +834,7 @@ class DacFinished(RegisterBase[AnalogOutputs]):
 
 
 class DacSchedulerError(RegisterBase[AnalogOutputs]):
-    """Reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing."""
+    """Reports which analog output channels were aborted because their player could not produce samples fast enough for the current settings, or could not read its waveform file from the SD card. Affected channels are reset automatically. Note that while the error indicates which channel failed and has been aborted and reset, the source of the error may be an interaction effect between the settings of multiple channels playing concurrently if other channels are playing."""
 
     address: ClassVar[int] = 47
     payload_type: ClassVar[PayloadType] = PayloadType.U8
@@ -899,8 +906,7 @@ class AOChannelsAssignedToDI3(RegisterBase[DigitalInputs]):
 
 
 class DO0PinMode(RegisterBase[DOPinMode]):
-    """Digital Output 0's pin function assignment.
-"""
+    """Digital Output 0's pin function assignment."""
 
     address: ClassVar[int] = 56
     payload_type: ClassVar[PayloadType] = PayloadType.U8
@@ -908,8 +914,7 @@ class DO0PinMode(RegisterBase[DOPinMode]):
 
 
 class DO1PinMode(RegisterBase[DOPinMode]):
-    """Digital Output 1's pin function assignment.
-"""
+    """Digital Output 1's pin function assignment."""
 
     address: ClassVar[int] = 57
     payload_type: ClassVar[PayloadType] = PayloadType.U8
@@ -917,8 +922,7 @@ class DO1PinMode(RegisterBase[DOPinMode]):
 
 
 class DO2PinMode(RegisterBase[DOPinMode]):
-    """Digital Output 2's pin function assignment.
-"""
+    """Digital Output 2's pin function assignment."""
 
     address: ClassVar[int] = 58
     payload_type: ClassVar[PayloadType] = PayloadType.U8
@@ -926,8 +930,7 @@ class DO2PinMode(RegisterBase[DOPinMode]):
 
 
 class DO3PinMode(RegisterBase[DOPinMode]):
-    """Digital Output 3's pin function assignment.
-"""
+    """Digital Output 3's pin function assignment."""
 
     address: ClassVar[int] = 59
     payload_type: ClassVar[PayloadType] = PayloadType.U8
@@ -1094,6 +1097,38 @@ class TrapezoidSettings3(RegisterBase[TrapezoidSettings3Payload]):
     payload_class = TrapezoidSettings3Payload
 
 
+class SelectFile(RegisterU8):
+    """Selects an SD file by ID (0-255) for reading its stored SHA-256 digest via FileHash and arms one UploadFileData attempt. Write before every upload, including retries. Does not modify the file or select it for playback."""
+
+    address: ClassVar[int] = 80
+
+
+class FileHash(RegisterU8Array):
+    """Returns the 32-byte binary SHA-256 digest of the selected file contents, not the upload frame CRC. Returns a read error if no digest is available."""
+
+    address: ClassVar[int] = 81
+    length: int = 32
+
+
+class StoredFiles(RegisterU8Array):
+    """Bitmap of the file IDs stored on the SD card. Bit (ID % 8) of byte (ID / 8) is set if the data file for that ID exists. Returns a read error while SD-backed playback is active or if the card cannot be read."""
+
+    address: ClassVar[int] = 82
+    length: int = 32
+
+
+class DeleteFile(RegisterU8):
+    """Write a file ID (0-255) while SD-backed playback is idle to delete that file and its digest. Deleting an ID with no stored file succeeds."""
+
+    address: ClassVar[int] = 84
+
+
+class DeleteAllFiles(RegisterU8):
+    """Write 1 while the DACs are idle to delete managed waveform files and digest files. Does not delete unrelated SD card contents."""
+
+    address: ClassVar[int] = 85
+
+
 REGISTER_MAP: dict[int, type[RegisterBase[Any]]] = {
     **_CORE_REGISTER_MAP,
     32: DOPortState,
@@ -1144,4 +1179,9 @@ REGISTER_MAP: dict[int, type[RegisterBase[Any]]] = {
     77: TrapezoidSettings1,
     78: TrapezoidSettings2,
     79: TrapezoidSettings3,
+    80: SelectFile,
+    81: FileHash,
+    82: StoredFiles,
+    84: DeleteFile,
+    85: DeleteAllFiles,
 }

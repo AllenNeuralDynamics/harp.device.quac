@@ -24,9 +24,19 @@ public:
  */
     void setup() override
     {
-        open_file(settings_.path);
-        SourcePlayer<T, BUF_SIZE>::setup();
+        // After SD maintenance the path may be missing or contain incomplete
+        // samples. Do not prefetch or arm playback unless it can produce samples.
+        if (open_file() && playable_size(f_size(&fil_)))
+            SourcePlayer<T, BUF_SIZE>::setup();
+        else
+            SourcePlayer<T, BUF_SIZE>::reset();
     }
+
+/**
+ * \brief true if a file of this size holds one or more whole samples.
+ */
+    static constexpr bool playable_size(FSIZE_t num_bytes)
+    {return num_bytes >= sizeof(T) && num_bytes % sizeof(T) == 0;}
 
 /**
  * \brief
@@ -55,8 +65,8 @@ public:
         // the new settings.
         if (file_is_open())
             return open_file(settings_.path);
-        // FIXME: edge case where we specify reading a subset of the file that
-        //   is longer than the actual file. We need to check f_size.
+        // A duration longer than the file needs no check: reaching the end of
+        // the file ends the cycle early (see source_finished()).
         return true;
     }
 
@@ -75,9 +85,11 @@ public:
     {
         if (!filepath)
             filepath = settings_.path;
-        if (file_is_open())
-        {close_file();}
-        strcpy(settings_.path, filepath); // update settings_.
+        if (file_is_open() && close_file() != FR_OK)
+            return false;
+        // Reopening the configured path already points into settings_.
+        if (filepath != settings_.path)
+            strcpy(settings_.path, filepath);
         // f_open will fail if FileSettings were never specified and
         // filename is not passed in or filename is not found on SD card.
         if (f_open(&fil_, filepath, FA_READ) != FR_OK)
@@ -89,13 +101,19 @@ public:
 /**
 *  \brief close any previously opened file.
 */
-    inline void close_file()
+    inline FRESULT close_file()
     {
         if (filptr_ != nullptr)
-            f_close(&fil_);
+        {
+            // Keep the handle on failure so SD maintenance cannot treat the
+            // file as unlocked and proceed with replacement or deletion.
+            const FRESULT result = f_close(&fil_);
+            if (result != FR_OK)
+                return result;
+        }
         filptr_ = nullptr; // clear ptr to indicate closed file.
         this->reset(); // release armed or busy state conditions.
-        // Do not alter \ref curr_filename_.
+        return FR_OK;
     }
 
 /**
@@ -130,9 +148,12 @@ protected:
     inline void transfer_source_chunk(T* dest, size_t num_bytes,
                                size_t& bytes_transferred)
     {
-        FRESULT fr = f_read(&fil_, dest, num_bytes, &bytes_transferred);
-        if (fr != FR_OK) // TODO: better error handling instead of panicking.
-        {panic("Could not read data from file!\r\n");}
+        if (f_read(&fil_, dest, num_bytes, &bytes_transferred) != FR_OK)
+        {
+            // E.g. the card was removed. Stop this channel, not the device.
+            bytes_transferred = 0;
+            this->handle_source_error();
+        }
     }
 
 /**

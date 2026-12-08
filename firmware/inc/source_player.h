@@ -181,8 +181,10 @@ public:
         // pre-read buffers (if buffer is claimed).
         if (!buf_ptr_)
             return;
-        // Continue calling update until the buffer is fully stuffed.
-        while (!SourcePlayer<T, BUF_SIZE>::is_armed())
+        // Continue calling update until the buffer is fully stuffed. A source
+        // error stops prefetching and leaves the player unarmed.
+        while (!SourcePlayer<T, BUF_SIZE>::is_armed() &&
+               !SourcePlayer<T, BUF_SIZE>::has_scheduler_error())
             SourcePlayer<T, BUF_SIZE>::update();
     }
 
@@ -292,6 +294,8 @@ public:
         size_t bytes_transferred;
         transfer_source_chunk(idle_buf_ptr_ + chunk_index(), bytes_to_read,
                               bytes_transferred);
+        if (has_scheduler_error()) // The source could not be read.
+            return;
         // Deadline check. Ensure bytes landed in the buffer *before* it swapped.
         if (idle_buf_ptr_ != buf_ptr_->get_idle_buffer())
         {
@@ -354,6 +358,20 @@ protected:
  *   producing more samples would violate the settings.
  */
     inline virtual bool source_finished() = 0;
+
+/**
+ * \brief stop producing samples because the source could not be read.
+ * \details during playback, this aborts the transfer and notifies the
+ *  listener like a missed deadline. During prefetch, it only leaves the player
+ *  unarmed, so a source that keeps failing does not cause repeated resets.
+ */
+    void handle_source_error()
+    {
+        if (is_active())
+            handle_scheduler_error();
+        else
+            scheduler_error_.store(true);
+    }
 
     bool is_armed_;
     uint32_t total_samples_emitted_; // Never resets unless we call reset()

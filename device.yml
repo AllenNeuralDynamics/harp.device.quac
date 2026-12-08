@@ -3,7 +3,7 @@
 # yaml-language-server: $schema=https://harp-tech.org/draft-02/schema/device.json
 device: Quac
 whoAmI: 1411
-firmwareVersion: "3.0"
+firmwareVersion: "4.0"
 hardwareTargets: "1.1"
 
 registers:
@@ -141,7 +141,8 @@ registers:
     maskType: AnalogOutputs
     description: >-
       Reports which analog output channels were aborted because their player
-      could not produce samples fast enough for the current settings.
+      could not produce samples fast enough for the current settings, or
+      could not read its waveform file from the SD card.
       Affected channels are reset automatically.
       Note that while the error indicates which channel failed and has been
       aborted and reset, the source of the error may be an interaction effect
@@ -192,22 +193,22 @@ registers:
     type: U8
     maskType: DOPinMode
     defaultValue: 0
-    description: >
+    description: >-
       Digital Output 0's pin function assignment.
   DO1PinMode:
     <<: *doPinMode
     address: 57
-    description: >
+    description: >-
       Digital Output 1's pin function assignment.
   DO2PinMode:
     <<: *doPinMode
     address: 58
-    description: >
+    description: >-
       Digital Output 2's pin function assignment.
   DO3PinMode:
     <<: *doPinMode
     address: 59
-    description: >
+    description: >-
       Digital Output 3's pin function assignment.
 
   AOChannelsAssignedToDO0: &AOChannelAssignmentToDO
@@ -282,7 +283,10 @@ registers:
         offset: 12
         length: 33
         interfaceType: string
-        description: Specifies the null-terminated path of the waveform file on the SD card.
+        description: >-
+          Specifies the null-terminated path of the waveform file on the SD
+          card, e.g. QUAC/5.BIN for the file uploaded with ID 5. Writes fail if
+          the file does not exist or does not hold whole U16 samples.
   FileSettings1:
     <<: *fileSettings
     address: 69
@@ -412,6 +416,55 @@ registers:
     <<: *trapezoidSettings
     address: 79
     description: Specifies the trapezoid player settings for analog output channel 3.
+
+  SelectFile:
+    address: 80
+    type: U8
+    access: Write
+    description: >-
+      Selects an SD file by ID (0-255) for reading its stored SHA-256 digest
+      via FileHash and arms one UploadFileData attempt. Write before every
+      upload, including retries. Does not modify the file or select it for
+      playback.
+
+  FileHash:
+    address: 81
+    type: U8
+    length: 32
+    access: Read
+    description: >-
+      Returns the 32-byte binary SHA-256 digest of the selected file contents,
+      not the upload frame CRC. Returns a read error if no digest is available.
+
+  StoredFiles:
+    address: 82
+    type: U8
+    length: 32
+    access: Read
+    description: >-
+      Bitmap of the file IDs stored on the SD card. Bit (ID % 8) of byte
+      (ID / 8) is set if the data file for that ID exists. Returns a read error
+      while SD-backed playback is active or if the card cannot be read.
+
+  # Address 83 is reserved for UploadFileData. The current schema cannot describe
+  # a variable-length, extended-WRITE-only register.
+  # See firmware/README.md for the wire format.
+
+  DeleteFile:
+    address: 84
+    type: U8
+    access: Write
+    description: >-
+      Write a file ID (0-255) while SD-backed playback is idle to delete that
+      file and its digest. Deleting an ID with no stored file succeeds.
+
+  DeleteAllFiles:
+    address: 85
+    type: U8
+    access: Write
+    description: >-
+      Write 1 while the DACs are idle to delete managed waveform files and
+      digest files. Does not delete unrelated SD card contents.
 
 bitMasks:
   DigitalInputs:
