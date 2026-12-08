@@ -11,9 +11,11 @@
 // owns the open file and is responsible for closing it after finish or abort.
 class SdWriteBuffer
 {
-public:
     static constexpr size_t SECTOR_SIZE = 512;
+    static constexpr size_t BUFFER_SIZE = 4096;
+    static_assert(BUFFER_SIZE >= SECTOR_SIZE && BUFFER_SIZE % SECTOR_SIZE == 0);
 
+public:
     SdWriteBuffer() = default;
     SdWriteBuffer(const SdWriteBuffer&) = delete;
     SdWriteBuffer& operator=(const SdWriteBuffer&) = delete;
@@ -29,24 +31,24 @@ public:
             return false;
         }
         file_ = &file;
-        sector_ = 0;
+        buffer_index_ = 0;
         filled_ = 0;
         return true;
     }
 
     // Fill this span directly from the input, then commit the bytes received.
     std::span<uint8_t> space()
-    {return std::span(buffers_[sector_]).subspan(filled_);}
+    {return std::span(buffers_[buffer_index_]).subspan(filled_);}
 
     bool commit(size_t bytes)
     {
         filled_ += bytes;
-        return filled_ != SECTOR_SIZE || flush();
+        return filled_ != BUFFER_SIZE || flush();
     }
 
     bool finish(sha256_result_t& digest)
     {
-        // Hash and write only the valid bytes in the final partial sector.
+        // Hash and write only the valid bytes in the final partial buffer.
         if (filled_ != 0 && !flush())
             return false;
         pico_sha256_finish(&sha_, &digest);
@@ -68,26 +70,27 @@ private:
     bool flush()
     {
         // The next SHA update waits for the previous DMA before that buffer
-        // can become writable again. SD and SHA only read the current sector.
-        pico_sha256_update(&sha_, buffers_[sector_].data(), filled_);
+        // can become writable again. SD and SHA only read the current buffer.
+        const auto* data = buffers_[buffer_index_].data();
+        pico_sha256_update(&sha_, data, filled_);
         UINT written = 0;
-        const FRESULT result = f_write(file_, buffers_[sector_].data(), filled_, &written);
+        const FRESULT result = f_write(file_, data, filled_, &written);
         // FatFs can report FR_OK with fewer bytes written when the volume is full.
         if (result != FR_OK || written != filled_)
         {
-            std::printf("SD upload: sector write failed (%d, %u/%zu bytes)\n",
+            std::printf("SD upload: buffer write failed (%d, %u/%zu bytes)\n",
                         result, written, filled_);
             return false;
         }
-        sector_ ^= 1;
+        buffer_index_ ^= 1;
         filled_ = 0;
         return true;
     }
 
-    alignas(4) std::array<std::array<uint8_t, SECTOR_SIZE>, 2> buffers_;
+    alignas(4) std::array<std::array<uint8_t, BUFFER_SIZE>, 2> buffers_;
     pico_sha256_state_t sha_; // SHA accelerator and DMA state for one upload.
     FIL* file_ = nullptr; // Borrowed handle; non-null while SHA is active.
-    size_t sector_ = 0; // Buffer currently available for input.
+    size_t buffer_index_ = 0; // Buffer currently available for input.
     size_t filled_ = 0; // Valid bytes accumulated in that buffer.
 };
 

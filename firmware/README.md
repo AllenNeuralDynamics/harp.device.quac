@@ -101,4 +101,4 @@ An extended upload `WRITE_ERROR` carries zero in place of the CRC. Replies are s
 Once an upload has begun replacing a file, an error clears `FileHash` and the device attempts to remove both files. If the card is removed or fails, cleanup may not be possible; check the card before retrying.
 
 The firmware separates transport integrity from file integrity: it checks the CRC over the header and payload, while the SHA-256 digest covers only the file bytes. 
-Two 512-byte buffers let the SHA accelerator and FatFs read the same sector without copying a whole upload into RAM. SD maintenance excludes core-1 file reads and refreshes idle file players before triggering resumes.
+Two 4 KiB buffers let the SHA accelerator and FatFs share each batch without copying a whole upload into RAM. Each full buffer gives FatFs eight sectors at once for multi-block writes where possible; the final partial buffer is written without padding. SD maintenance excludes core-1 file reads and refreshes idle file players before triggering resumes.

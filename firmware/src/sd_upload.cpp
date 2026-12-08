@@ -361,7 +361,7 @@ bool store_upload(UploadRequest& request)
     if (!players.close())
         return false;
 
-    // Invalidate the old digest before truncating the data file. Full sectors
+    // Invalidate the old digest before truncating the data file. Full buffers
     // are written during receive(); CRC verification gates the tail and digest.
     clear_hash();
     const FilePaths paths(app_regs.select_file);
